@@ -50,9 +50,10 @@ Connections and spiking stimuli write into the variable named by their target sy
 |:-----------|:---------------|
 | `IF`, `AdEx`, `Tripod`, `BallAndStick`, `Multipod` | `:ge`, `:glu`, `:he` (excitatory); `:gi`, `:gaba`, `:hi` (inhibitory); receptor names of `ReceptorSynapse` |
 | `ExtendedIF` | `:g_Exc`, `:g_PV`, `:g_SST` |
+| `GLIF` (and any population with `AlphaCurrentSynapse`) | `:r1`, `:r2`, ... (receptor names of `AlphaCurrentSynapse`) |
 | `IZ`, `HH`, `MorrisLecar` | `:ge`, `:gi` |
 | `HetRec` | `:glu`, `:gaba` (dendrites) |
-| `Rate`, `WilsonCowan`, `Identity` | any symbol, mapped to `g` |
+| `Rate`, `WilsonCowan`, `SigmoidRate`, `Identity` | any symbol, mapped to `g` |
 
 Multicompartment models take the compartment as an extra argument (`:s`, `:d`, `:d1`, `:d2`, ..., `:dN` for `Multipod`; see
 [Multicompartment neurons](catalogue/multicompartment.md)).
@@ -64,10 +65,12 @@ Multicompartment models take the compartment as an extra argument (`:s`, `:d`, `
 | fast point neuron | `IF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | spike initiation and adaptation, heterogeneous parameters | `AdEx` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | three conductances (E, PV, SST) | `ExtendedIF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
+| Allen Cell Types Database models, BMTK / NEST `glif_psc` networks | `GLIF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | Izhikevich firing patterns | `IZ` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](catalogue/neurons_other.md) |
 | conductance-based spike generation | `HH`, `MorrisLecar` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](catalogue/neurons_other.md) |
 | dendritic integration, NMDA spikes | `Tripod`, `BallAndStick`, `Multipod` | [Multicompartment neurons](catalogue/multicompartment.md) |
-| firing-rate units | `Rate`, `WilsonCowan` | [Rate models](catalogue/rate_models.md) |
+| firing-rate units | `Rate`, `WilsonCowan`, `SigmoidRate` | [Rate models](catalogue/rate_models.md) |
+| a rate area coupled to a spiking area | `SigmoidRate` with `RateSpikeSynapse`, `SpikeRateSynapse` | [Coupled rate and spiking areas](catalogue/multiscale.md) |
 | stochastic units with heterogeneous dendritic timescales | `HetRec` | [Rate models](catalogue/rate_models.md) |
 | background or input spike trains | `Poisson`, `VariablePoisson`, `InhomogeneousPoisson` | [Spike sources](catalogue/sources.md) |
 | relaying spikes | `Identity` | [Spike sources](catalogue/sources.md) |
