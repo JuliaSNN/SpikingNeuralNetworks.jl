@@ -9,7 +9,8 @@ field `synapse` of `IF` and `AdEx` (`soma_syn`, `dend_syn` of `Tripod`, `BallAnd
 symbol of a connection picks the input (`:ge`, `:he` -> `:glu`; `:gi`, `:hi` -> `:gaba`; other names
 as given). The neuron equations subtract ``I_{syn}``: conductance models give
 ``I_{syn} = \sum_r g_r (V - E_r)``, current models ``I_{syn} = -(g_e - g_i)``; weights are positive, except for
-`AlphaCurrentSynapse`, whose receptors take signed current weights.
+`AlphaCurrentSynapse`, whose receptors take signed current weights. A `RateSpikeSynapse` from a rate population writes into the same inputs
+as a `SpikingSynapse` (its expected input per step, see [Coupled rate and spiking areas](multiscale.md)).
 
 ## Summary
 

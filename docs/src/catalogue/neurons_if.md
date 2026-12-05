@@ -249,7 +249,13 @@ Spike when ``V > V_t + \theta_s + \theta_v``. The neuron is then refractory for 
 `GLIFParameter(level; kwargs...)` sets the flags of a level. Allen Cell Types Database configurations (`neuron_config` JSON) and NEST /
 BMTK `glif_psc` dictionaries convert with `glif_parameter_from_allen` and `glif_parameter_from_nest` (the caller parses the file, e.g.
 with `JSON.parsefile`); `glif_synapse_from_nest` gives the `AlphaCurrentSynapse` of the dictionary's `tau_syn`. The default synapse is
-`AlphaCurrentSynapse` (targets `:r1`, `:r2`, ...); any synapse model of the library works.
+`AlphaCurrentSynapse` (targets `:r1`, `:r2`, ...); any synapse model of the library works. `glif_level(param)` returns the level of a
+parameter set.
+
+**Validation of the parameters** (as NEST): flag combinations other than the five levels, non-positive `C`, `gl`, `t_ref`, `asc_k`
+(with ASC), `b_s` (with R) or `b_v` (with A), `asc_r` or `f_v` outside `[0, 1]`, and `Vr >= Vt` without R are an `ArgumentError`. With R, a
+warning is issued when the reset voltage is not below the threshold after a spike. Parameters are per population: per-neuron
+(heterogeneous) values are not supported, use one population per cell model.
 
 **Integration:** the model is linear between spikes and is integrated exactly for an input held at its step mean: an exponential step
 of the membrane, the exact means of the after-spike currents and of the synaptic current over the step (exact for
@@ -258,11 +264,15 @@ drives it, the synaptic current included. The reset starts from the voltage that
 overshoot raises the reset and can place it above the threshold, so the neuron fires again right after the refractory period. Float32
 and Float64; no allocation per step.
 
+**Cost** (one thread, ``N = 10\,000``, `dt = 0.1 ms`, every neuron spiking, Float32; `bench/glif_bench.jl` of SNNModels, and
+`validation/glif/README.md`, whose run was on a shared machine): 1.4 ns per neuron and step for level 1, 2.0 ns for level 5 with one
+receptor, 6.2 ns for level 5 with the four BMTK receptors, against 1.0 ns for `IF` with `CurrentSynapse`.
+
 Comparison with other implementations: the Allen SDK (the simulator of the fits) integrates the membrane with forward Euler; spike
 times agree as both step sizes shrink (median difference 0.008 ms at dt 0.001 ms for the cell tested). NEST `glif_psc` resets from the
 voltage of the previous step, leaves the synaptic current out of the voltage threshold and delays inputs by one step; at dt 0.1 ms single
-neurons give the same spike counts (median offset 0.1-0.2 ms) and the BMTK network `point_450glifs` gives rates within 0.2 Hz per
-cell type.
+neurons give the same spike counts (median offset 0.1-0.2 ms) and the BMTK network `point_450glifs` (7 cell types, 3 s, dt 0.1 ms, Float64) gives rates within
+0.13 Hz of NEST per cell type (mean ISI CV within 0.02).
 
 ```julia
 using SpikingNeuralNetworks
