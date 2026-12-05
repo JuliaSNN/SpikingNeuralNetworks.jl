@@ -12,7 +12,7 @@ equations and parameter tables; recording and plotting have their own pages.
 
 | Topic | Page |
 |:----- |:---- |
-| Integrate-and-fire neurons (IF, ExtendedIF, AdEx) | [Integrate-and-fire models](catalogue/neurons_if.md) |
+| Integrate-and-fire neurons (IF, ExtendedIF, AdEx, GLIF) | [Integrate-and-fire models](catalogue/neurons_if.md) |
 | Izhikevich, Hodgkin-Huxley, Morris-Lecar | [Other neuron models](catalogue/neurons_other.md) |
 | Rate and mean-field models | [Rate models](catalogue/rate_models.md) |
 | Poisson and other spike sources | [Sources](catalogue/sources.md) |

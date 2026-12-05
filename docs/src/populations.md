@@ -50,6 +50,7 @@ Connections and spiking stimuli write into the variable named by their target sy
 |:-----------|:---------------|
 | `IF`, `AdEx`, `Tripod`, `BallAndStick`, `Multipod` | `:ge`, `:glu`, `:he` (excitatory); `:gi`, `:gaba`, `:hi` (inhibitory); receptor names of `ReceptorSynapse` |
 | `ExtendedIF` | `:g_Exc`, `:g_PV`, `:g_SST` |
+| `GLIF` (and any population with `AlphaCurrentSynapse`) | `:r1`, `:r2`, ... (receptor names of `AlphaCurrentSynapse`) |
 | `IZ`, `HH`, `MorrisLecar` | `:ge`, `:gi` |
 | `HetRec` | `:glu`, `:gaba` (dendrites) |
 | `Rate`, `WilsonCowan`, `Identity` | any symbol, mapped to `g` |
@@ -64,6 +65,7 @@ Multicompartment models take the compartment as an extra argument (`:s`, `:d`, `
 | fast point neuron | `IF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | spike initiation and adaptation, heterogeneous parameters | `AdEx` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | three conductances (E, PV, SST) | `ExtendedIF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
+| Allen Cell Types Database models, BMTK / NEST `glif_psc` networks | `GLIF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | Izhikevich firing patterns | `IZ` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](catalogue/neurons_other.md) |
 | conductance-based spike generation | `HH`, `MorrisLecar` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](catalogue/neurons_other.md) |
 | dendritic integration, NMDA spikes | `Tripod`, `BallAndStick`, `Multipod` | [Multicompartment neurons](catalogue/multicompartment.md) |

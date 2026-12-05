@@ -8,7 +8,8 @@ A synapse model turns the weights delivered by connections into a synaptic curre
 field `synapse` of `IF` and `AdEx` (`soma_syn`, `dend_syn` of `Tripod`, `BallAndStick`); the target
 symbol of a connection picks the input (`:ge`, `:he` -> `:glu`; `:gi`, `:hi` -> `:gaba`; other names
 as given). The neuron equations subtract ``I_{syn}``: conductance models give
-``I_{syn} = \sum_r g_r (V - E_r)``, current models ``I_{syn} = -(g_e - g_i)``; weights are positive.
+``I_{syn} = \sum_r g_r (V - E_r)``, current models ``I_{syn} = -(g_e - g_i)``; weights are positive, except for
+`AlphaCurrentSynapse`, whose receptors take signed current weights.
 
 ## Summary
 
@@ -22,9 +23,10 @@ as given). The neuron equations subtract ``I_{syn}``: conductance models give
 | `ReceptorSynapse` | conductance, list of receptors, NMDA block | Jahr and Stevens (1990); Eyal et al. (2018); Miles et al. (1996) | exact exponential update over a step | all (default of `Tripod`, `BallAndStick`) |
 | `MultiReceptorSynapse` | as `ReceptorSynapse`, one input per receptor group | as `ReceptorSynapse` | exact exponential update | point neurons, dendritic neurons |
 | `Confavreux2025Synapse` | conductance, AMPA + filtered NMDA + GABA | citation not recorded (named after Confavreux et al. 2025) | forward Euler | all |
+| `AlphaCurrentSynapse` | current, any number of alpha-function receptors, signed weights | NEST `iaf_psc_alpha` / `glif_psc` | exact (exact step-mean current) | point neurons (default of `GLIF`) |
 
 State variables: `ge`, `gi` (and `he`, `hi` for rise and decay) for the first five models, `g`, `h` (`N x n_rec`) for the receptor models,
-`gAMPA`, `gNMDA`, `gGABA` for `Confavreux2025Synapse`. References are given in the sections below.
+`gAMPA`, `gNMDA`, `gGABA` for `Confavreux2025Synapse`, `x`, `I` (`N x n_rec`) and `I_mean` for `AlphaCurrentSynapse`. References are given in the sections below.
 
 ## Delta synapse
 
@@ -154,6 +156,38 @@ E = SNN.IF(N = 10, param = SNN.IFParameter(C = 281pF, gl = 40nS),
 ```@autodocs
 Modules = [SNNModels]
 Pages   = ["synapse/synapses/DoubleExpCurrentSynapse.jl"]
+```
+
+## Alpha current synapse
+
+Current-based synapse with `n = length(τ)` receptors of alpha-function kinetics, the synapse of the NEST `iaf_psc_alpha` and
+`glif_psc` neurons and of the BMTK point networks. A connection selects a receptor by name (`:r1`, `:r2`, ... or the `names` given;
+NEST `receptor_type = k` is `:rk`). Weights are signed currents (pA); a weight ``w`` gives a current that peaks at ``w`` at ``t = \tau_k``:
+
+```math
+\frac{dx_k}{dt} = -\frac{x_k}{\tau_k} + \frac{e}{\tau_k}\sum_s w_s\,\delta(t - t_s), \qquad
+\frac{dI_k}{dt} = x_k - \frac{I_k}{\tau_k}, \qquad I_{syn} = -\sum_k \bar I_k
+```
+
+with ``\bar I_k`` the exact mean of ``I_k`` over the step. Integration: exact (input added to ``x_k`` at the start of the step,
+step mean, exact propagation). The E/I aliases (`:ge`, `:gi`, ...) are not accepted.
+
+| Field | Default | Units | Meaning |
+|:------|:--------|:------|:--------|
+| `τ` | `[2ms]` | ms | time constant of each receptor |
+| `names` | `(:r1, ..., :rn)` | | names of the receptor inputs |
+
+```julia
+using SpikingNeuralNetworks
+SNN.@load_units
+E = SNN.GLIF(N = 10, param = SNN.GLIFParameter(3), synapse = SNN.AlphaCurrentSynapse(τ = [5.5ms, 8.5ms, 2.8ms, 5.8ms]))
+P = SNN.Poisson(N = 50, param = SNN.PoissonParameter(10Hz))
+syn = SNN.SpikingSynapse(P, E, :r3; conn = (μ = 20.0, p = 0.2))       # 20 pA peak on receptor 3
+```
+
+```@autodocs
+Modules = [SNNModels]
+Pages   = ["synapse/synapses/AlphaCurrentSynapse.jl"]
 ```
 
 ## Receptor-based synapses
