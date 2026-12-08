@@ -13,12 +13,13 @@ equations and parameter tables; recording and plotting have their own pages.
 | Topic | Page |
 |:----- |:---- |
 | Integrate-and-fire neurons (IF, ExtendedIF, AdEx) | [Integrate-and-fire models](catalogue/neurons_if.md) |
+| GLIF neurons, heterogeneous parameter forms (`Indexed`) | [GLIF neurons](catalogue/glif.md) |
 | Izhikevich, Hodgkin-Huxley, Morris-Lecar | [Other neuron models](catalogue/neurons_other.md) |
-| Rate and mean-field models | [Rate models](catalogue/rate_models.md) |
+| Rate and mean-field models (Rate, WilsonCowan, SigmoidRate, HetRec) | [Rate models](catalogue/rate_models.md) |
 | Poisson and other spike sources | [Sources](catalogue/sources.md) |
 | Tripod, BallAndStick, dendrites | [Multicompartment models](catalogue/multicompartment.md) |
-| Synapse and receptor models | [Synapses and receptors](catalogue/synapses.md) |
-| Connection types and connectivity rules | [Connections](catalogue/connections.md) |
+| Synapse and receptor models (incl. alpha synapses, `receptor_matrix`) | [Synapses and receptors](catalogue/synapses.md) |
+| Connection types, multi-receptor `SpikingSynapse`, rate-spiking connections | [Connections](catalogue/connections.md) |
 | STDP, iSTDP, vSTDP, short-term plasticity | [Plasticity rules](catalogue/plasticity_rules.md) |
 | Normalization, scaling, turnover | [Metaplasticity](catalogue/metaplasticity.md) |
 | Stimulus models | [Stimuli](catalogue/stimuli.md) |
@@ -55,9 +56,13 @@ Pages   = ["utils/unit.jl", "utils/macros.jl"]
 
 ## Saving and loading
 
+`SNNsave` writes a format entry in the file and `SNNload` refuses a file of a newer format with a readable error. Models written by
+SNNModels 2.4.0 with `GLIF` populations load with the current types (`upgrade_typemap`, a JLD2 function type map) and continue
+bit for bit, including the connections and stimuli of such files.
+
 ```@autodocs
 Modules = [SNNModels]
-Pages   = ["utils/io.jl"]
+Pages   = ["utils/io.jl", "utils/io_upgrade.jl"]
 ```
 
 ## Spatial networks

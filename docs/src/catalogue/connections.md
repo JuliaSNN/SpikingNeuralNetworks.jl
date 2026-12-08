@@ -12,6 +12,8 @@ population. Plasticity: [Plasticity rules](plasticity_rules.md), [Metaplasticity
 |:-----------|:----------|:------------|
 | `SpikingSynapse` | none | event-driven: the increment of a spike is added to the target at the spike step, or `ceil(delay / dt)` steps later |
 | `RateSynapse` | none | per-step update under `train!` |
+| `SpikeRateSynapse` | none | spikes of a spiking population added to the input of a rate population, `W/dt` per spike |
+| `RateSpikeSynapse` | none | expected input of Poisson trains with the rates of a `SigmoidRate` population, `dt Σ_j W_ij r_j` per step |
 | `FLSynapse`, `FLSparseSynapse` | Sussillo and Abbott (2009), Neuron 63:544-557, [10.1016/j.neuron.2009.07.018](https://doi.org/10.1016/j.neuron.2009.07.018) | recursive least squares, one update per step |
 | `PINningSynapse`, `PINningSparseSynapse` | Rajan, Harvey and Tank (2016), Neuron 90:128-142, [10.1016/j.neuron.2016.02.009](https://doi.org/10.1016/j.neuron.2016.02.009) | recursive least squares, one update per step |
 
@@ -73,6 +75,35 @@ SNN.train!(model; duration = 100ms)   # iSTDP updates IE
 size(SNN.matrix(IE))                  # (400, 100): N_post x N_pre
 ```
 
+### Multi-receptor `SpikingSynapse`
+
+One connection object per (presynaptic, postsynaptic) population pair can carry every receptor of the target, with a receptor index
+and a delay per synapse. The target must store its receptors as one matrix (`receptor_matrix(post)`, for example a population with
+`AlphaCurrentSynapse` or `DoubleAlphaCurrentSynapse`); receptor `k` is row `k` of that matrix.
+
+```julia
+using SpikingNeuralNetworks
+SNN.@load_units
+syn = SNN.AlphaCurrentSynapse(τ = [2.0, 5.0, 8.0])
+E = SNN.GLIF(N = 20, param = SNN.GLIFParameter(1), synapse = syn)
+P = SNN.Poisson(N = 10, param = SNN.PoissonParameter(10Hz))
+# three synapses from presynaptic neuron 1: receptors 1 and 3 on neuron 5 (two separate synapses), receptor 2 on neuron 7
+dt = 0.25
+c = SNN.SpikingSynapse(P, E; i = [5, 5, 7], j = [1, 1, 1], w = [10.0, -4.0, 6.0], receptor = [1, 3, 2],
+                       delaytime = [1, 4, 8] .* dt)
+```
+
+| Form | Call |
+|:-----|:-----|
+| edge list | `SpikingSynapse(pre, post; i, j, w, receptor, delaytime)` |
+| sparse matrix | `SpikingSynapse(pre, post, sym, comp; conn::SparseMatrixCSC, receptor, delay_dist)` |
+
+- Repeated (post, pre) pairs stay separate synapses; autapses are kept.
+- Delays are queued by arrival step, so a step costs the synapses emitted and arriving, not a pass over the receptor matrix. The
+  sums equal those of one single-receptor object per receptor, bit for bit, also threaded.
+- No plasticity: a learning rule gives an `ArgumentError`.
+- A weight of the sign opposite to the declared polarity of a receptor gives a warning (see [Polarity](synapses.md#Polarity)).
+
 ## Sparse storage and connectivity helpers
 
 Storage of sparse connections (`dsparse`):
@@ -133,7 +164,12 @@ with ``\eta`` = `lr` (once per step).
 |:--------|:--------|:--------|
 | `μ` | `0.0` | weight scale |
 | `p` | `0.0` | density in `(0, 1]` |
+| `conn` | `nothing` | explicit weight matrix, size `N_post x N_pre` (`μ` and `p` must then be 0; another size is a `DimensionMismatch`) |
 | `param` | `RateSynapseParameter(lr = 1e-3)` | learning rate |
+
+The connection takes the floating-point precision of its target; the presynaptic and postsynaptic populations must have the same
+precision (`ArgumentError` otherwise). The target of a rate connection is `post.g`, the input of the step; with `SigmoidRate`
+targets see [Rate models](rate_models.md).
 
 ```julia
 using SpikingNeuralNetworks
@@ -141,6 +177,40 @@ SNN.@load_units
 R = SNN.Rate(N = 100)
 RR = SNN.RateSynapse(R, R; μ = 1.0, p = 0.2)
 SNN.train!([R], [RR]; duration = 10ms)
+A, B = SNN.Rate(N = 2), SNN.Rate(N = 2)
+AB = SNN.RateSynapse(A, B; conn = [0.5 -1.0; 0.0 2.0])    # explicit weights
+```
+
+## SpikeRateSynapse and RateSpikeSynapse
+
+Both couple a rate population and a spiking population, one in each direction, and are exported. With `SigmoidRate` they build networks that mix rate and spiking populations.
+
+`SpikeRateSynapse(pre, post; conn)` goes from a spiking population to a rate population: each spike of weight ``W_{ij}`` adds
+``W_{ij}/dt`` to `post.g[i]`, a delta input of integral ``W_{ij}``. A `SigmoidRate` state `x` jumps by ``W_{ij}/\tau``, a `Rate` or
+`WilsonCowan` state by ``W_{ij}``. Weights are an explicit matrix `conn` (`N_post x N_pre`) or random as for `RateSynapse`. No
+learning rule.
+
+`RateSpikeSynapse(pre::SigmoidRate, post, sym, comp = nothing; conn)` goes from a rate population to a synaptic target of a spiking
+population (`IF` receptors, dendrites of `Tripod`, `Multipod` and `BallAndStick`, `Identity`):
+
+```math
+g_i \leftarrow g_i + dt \sum_j W_{ij}\, r_j
+```
+
+``r_j`` is the rate of `pre` in kHz and ``W_{ij}`` has the meaning of the weight of a `SpikingSynapse`: the target receives the
+expected input of Poisson trains of rates ``r_j``. The input is deterministic, the mean of the Poisson input without its
+fluctuations. `conn` is a matrix or the `SpikingSynapse` connectivity `NamedTuple`; a presynaptic population that is not a
+`SigmoidRate` raises an `ArgumentError`.
+
+```julia
+using SpikingNeuralNetworks
+SNN.@load_units
+R = SNN.SigmoidRate(N = 1)
+R.I .= 6.0
+E = SNN.IF(N = 100)
+RE = SNN.RateSpikeSynapse(R, E, :ge; conn = fill(1.0, 100, 1))
+ER = SNN.SpikeRateSynapse(E, R; conn = fill(0.01, 1, 100))
+SNN.sim!([R, E], [RE, ER]; duration = 100ms)
 ```
 
 ## FLSynapse (FORCE learning)
@@ -196,7 +266,6 @@ SNN.train!([R], [P]; duration = 10ms)
 |:-----|:------------|
 | `FLSparseSynapse` | sparse FORCE learning (`p` in `(0, 1]`); runs under `sim!`/`train!` |
 | `PINningSparseSynapse` | sparse PINning (`p` in `(0, 1]`); runs under `sim!`/`train!` |
-| `SpikeRateSynapse` | spikes of a spiking population as delta inputs to `post.g` of a rate population (`x` jumps by `W`); no learning rule |
 
 ## EmptySynapse
 
@@ -213,7 +282,7 @@ SNN.sim!([E], [SNN.EmptySynapse()]; duration = 10ms)
 
 ```@autodocs
 Modules = [SNNModels]
-Pages   = ["connections/connections.jl", "connections/empty.jl", "connections/spiking_synapse.jl"]
+Pages   = ["connections/connections.jl", "connections/empty.jl", "connections/spiking_synapse.jl", "connections/multi_receptor_synapse.jl"]
 ```
 
 ### Connectivity and sparse storage
@@ -227,5 +296,5 @@ Pages   = ["utils/sparse_matrix.jl"]
 
 ```@autodocs
 Modules = [SNNModels]
-Pages   = ["connections/rate_synapse.jl", "connections/fl_synapse.jl", "connections/fl_sparse_synapse.jl", "connections/pinning_synapse.jl", "connections/pinning_sparse_synapse.jl", "connections/spike_rate_synapse.jl"]
+Pages   = ["connections/rate_synapse.jl", "connections/fl_synapse.jl", "connections/fl_sparse_synapse.jl", "connections/pinning_synapse.jl", "connections/pinning_sparse_synapse.jl", "connections/spike_rate_synapse.jl", "connections/rate_spike_synapse.jl"]
 ```
