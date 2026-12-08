@@ -19,12 +19,14 @@ as given). The neuron equations subtract ``I_{syn}``: conductance models give
 | `SingleExpSynapse` | conductance, single exponential | none | forward Euler | point neurons, dendritic neurons |
 | `DoubleExpSynapse` | conductance, rise and decay | none | forward Euler | all (default of `IF`, `AdEx`) |
 | `DoubleExpCurrentSynapse` | current, rise and decay | none | forward Euler | all |
+| `AlphaCurrentSynapse` | current, any number of alpha-function receptors, signed weights in pA | peak normalisation of NEST `iaf_psc_alpha` and `glif_psc` | exact | `IF`, `AdEx`, `GLIF` |
+| `DoubleAlphaCurrentSynapse` | current, ports with a fast and a slow alpha function | NEST `glif_psc_double_alpha` | exact | `IF`, `AdEx`, `GLIF` |
 | `ReceptorSynapse` | conductance, list of receptors, NMDA block | Jahr and Stevens (1990); Eyal et al. (2018); Miles et al. (1996) | exact exponential update over a step | all (default of `Tripod`, `BallAndStick`) |
 | `MultiReceptorSynapse` | as `ReceptorSynapse`, one input per receptor group | as `ReceptorSynapse` | exact exponential update | point neurons, dendritic neurons |
 | `Confavreux2025Synapse` | conductance, AMPA + filtered NMDA + GABA | citation not recorded (named after Confavreux et al. 2025) | forward Euler | all |
 
 State variables: `ge`, `gi` (and `he`, `hi` for rise and decay) for the first five models, `g`, `h` (`N x n_rec`) for the receptor models,
-`gAMPA`, `gNMDA`, `gGABA` for `Confavreux2025Synapse`. References are given in the sections below.
+`gAMPA`, `gNMDA`, `gGABA` for `Confavreux2025Synapse`, `x`, `I` (`N x n_receptors`) and `I_mean` for the alpha models (`AlphaCurrentSynapseVars`). References are given in the sections below.
 
 ## Delta synapse
 
@@ -154,6 +156,61 @@ E = SNN.IF(N = 10, param = SNN.IFParameter(C = 281pF, gl = 40nS),
 ```@autodocs
 Modules = [SNNModels]
 Pages   = ["synapse/synapses/DoubleExpCurrentSynapse.jl"]
+```
+
+## Alpha-function current synapses
+
+`AlphaCurrentSynapse` has any number of current-based receptors with alpha-function kinetics, `:r1 .. :rn` or names given by the
+user. A connection selects a receptor by name (NEST `receptor_type` `k` is `:rk`). Weights are signed currents in pA: a weight
+`w` peaks at `w` at `t = τ`. For receptor ``k``:
+
+```math
+\frac{dx_k}{dt} = -\frac{x_k}{\tau_k} + \frac{e}{\tau_k} \sum_s w_s\,\delta(t - t_s), \qquad
+\frac{dI_k}{dt} = x_k - \frac{I_k}{\tau_k}, \qquad I_{syn} = -\sum_k I_k
+```
+
+**Integration:** exact propagation of ``(x_k, I_k)`` over the step and exact mean of the summed current over the step, which the
+neuron uses as the synaptic current of the step.
+
+```julia
+using SpikingNeuralNetworks
+SNN.@load_units
+syn = SNN.AlphaCurrentSynapse(τ = [5.5ms, 8.5ms, 2.8ms, 5.8ms])     # the BMTK GLIF receptors 1..4
+E = SNN.GLIF(N = 10, param = SNN.GLIFParameter(3), synapse = syn)
+```
+
+`τ` is a vector (one entry per receptor, the same for all neurons), a matrix `N x receptors` or an `Indexed` table (one row per
+parameter set, shared with `GLIFParameter`); see [`GLIF`](glif.md). The coefficients are computed once per row and per `dt`.
+
+`DoubleAlphaCurrentSynapse` has ports with a fast and a slow alpha function (the `glif_psc_double_alpha` kind of NEST). One weight
+per port drives the fast function with weight ``w`` and the slow one with weight `amp_slow` ``w``; `τ_fast`, `τ_slow` and
+`amp_slow` are per-port vectors, matrices `N x ports` or `Indexed` tables.
+
+```julia
+using SpikingNeuralNetworks
+syn = SNN.DoubleAlphaCurrentSynapse(τ_fast = [2.0, 3.0], τ_slow = [8.0, 9.0], amp_slow = [0.5, 0.25], polarity = [:exc, :inh])
+E = SNN.GLIF(N = 10, param = SNN.GLIFParameter(3), synapse = syn)
+```
+
+### Receptor matrix
+
+The input buffers of the receptors (alpha receptors, double-alpha ports) are the rows of one `n x N` matrix, so the receptors of
+a neuron are adjacent in memory. `receptor_matrix(population)` returns it (`nothing` for a synapse model that does not store its
+receptors this way); the named buffers `:r1 .. :rn` are views of its rows. The multi-receptor `SpikingSynapse`
+([Connections](connections.md)) writes into this matrix. `SpikingSynapse`, `PoissonStimulus`, `SpikeTimeStimulus` and
+`PoissonStimulusLayer` type their target variable separately from the weights, so they accept such a row as target.
+
+### Polarity
+
+A receptor or port can be declared excitatory or inhibitory: `polarity = [:exc, :inh, ...]`, one entry per receptor. For
+`AlphaCurrentSynapse` the form `exc = (names = ..., τ = ...), inh = (names = ..., τ = ...)` lists the two groups separately,
+excitatory receptors first. A `SpikingSynapse` (also the multi-receptor form, per receptor) warns on a weight of the opposite
+sign. With a polarity declared for every receptor, `monitor!(E, [:syn_curr_exc, :syn_curr_inh])` records the contributions of
+the two groups to `syn_curr`.
+
+```@autodocs
+Modules = [SNNModels]
+Pages   = ["synapse/synapses/AlphaCurrentSynapse.jl", "synapse/synapses/DoubleAlphaCurrentSynapse.jl"]
 ```
 
 ## Receptor-based synapses

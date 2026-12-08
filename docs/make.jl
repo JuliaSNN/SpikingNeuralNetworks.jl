@@ -22,6 +22,7 @@ pages = [
     "Model catalogue" => [
         "Overview" => "catalogue/index.md",
         "Integrate-and-fire neurons" => "catalogue/neurons_if.md",
+        "GLIF neurons" => "catalogue/glif.md",
         "Izhikevich, Hodgkin-Huxley, Morris-Lecar" => "catalogue/neurons_other.md",
         "Rate models" => "catalogue/rate_models.md",
         "Spike sources" => "catalogue/sources.md",
