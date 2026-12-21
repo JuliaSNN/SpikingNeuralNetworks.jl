@@ -7,6 +7,7 @@ pages = [
     "Getting started" => "getting_started.md",
     "Tutorials" => [
         "Populations" => "tutorials/populations.md",
+        "AdEx firing patterns" => "tutorials/adex_firing_patterns.md",
         "Plasticity" => "tutorials/plasticity.md",
         "Simulations" => "tutorials/simulations.md",
     ],
