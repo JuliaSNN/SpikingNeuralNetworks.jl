@@ -96,7 +96,7 @@ Pages   = ["stimuli/bioseq/import_bioseq.jl"]
 ```julia
 using SpikingNeuralNetworks, SNNUtils
 SNN.@load_units
-E = SNN.Poisson(N = 20, param = SNN.PoissonParameter(10Hz))
+E = SNN.PoissonPopulation(N = 20, param = SNN.PoissonParameter(10Hz))
 SNN.monitor!(E, [:fire])
 SNN.sim!([E]; duration = 2s)
 windows = [[t, t + 100ms] for t in 0ms:100ms:1900ms]

@@ -69,7 +69,7 @@ Multicompartment models take the compartment as an extra argument (`:s`, `:d`, `
 | dendritic integration, NMDA spikes | `Tripod`, `BallAndStick`, `Multipod` | [Multicompartment neurons](catalogue/multicompartment.md) |
 | firing-rate units | `Rate`, `WilsonCowan` | [Rate models](catalogue/rate_models.md) |
 | stochastic units with heterogeneous dendritic timescales | `HetRec` | [Rate models](catalogue/rate_models.md) |
-| background or input spike trains | `Poisson`, `VariablePoisson`, `InhomogeneousPoisson` | [Spike sources](catalogue/sources.md) |
+| background or input spike trains | `PoissonPopulation`, `VariablePoisson`, `InhomogeneousPoisson` | [Spike sources](catalogue/sources.md) |
 | relaying spikes | `Identity` | [Spike sources](catalogue/sources.md) |
 
 Populations are `Float32` unless built with `VFT = Vector{Float64}` (see

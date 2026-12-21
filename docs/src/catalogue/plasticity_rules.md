@@ -82,7 +82,7 @@ Amplitudes are signed: `A_pre > 0` potentiates, `A_post < 0` depresses (default)
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
-pre = SNN.Poisson(N = 100, param = SNN.PoissonParameter(10Hz))
+pre = SNN.PoissonPopulation(N = 100, param = SNN.PoissonParameter(10Hz))
 post = SNN.IF(N = 10)
 rule = SNN.STDPGerstner(A_pre = 1e-2, A_post = -1.05e-2, τpre = 16.8ms, τpost = 33.7ms, Wmax = 50)
 syn = SNN.SpikingSynapse(pre, post, :ge; conn = (p = 0.1, μ = 10.0), LTPParam = rule)
@@ -226,7 +226,7 @@ Antisymmetric kernel:
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
-pre = SNN.Poisson(N = 100, param = SNN.PoissonParameter(10Hz))
+pre = SNN.PoissonPopulation(N = 100, param = SNN.PoissonParameter(10Hz))
 post = SNN.IF(N = 10)
 syn = SNN.SpikingSynapse(pre, post, :ge; conn = (p = 0.1, μ = 1.0),
                          LTPParam = SNN.STDPAntiSymmetric(A_x = 1e-2, A_y = 1e-2))
@@ -269,7 +269,7 @@ postsynaptic potential of every neuron at every step.
 using SpikingNeuralNetworks
 SNN.@load_units
 E = SNN.IF(N = 80)
-I = SNN.Poisson(N = 20, param = SNN.PoissonParameter(20Hz))
+I = SNN.PoissonPopulation(N = 20, param = SNN.PoissonParameter(20Hz))
 IE = SNN.SpikingSynapse(I, E, :gi; conn = (p = 0.2, μ = 5.0), LTPParam = SNN.iSTDPRate(r = 5Hz))
 SNN.train!(model = SNN.compose(; E, I, IE), duration = 500ms)
 ```
@@ -314,7 +314,7 @@ postsynaptic potential of the target compartment, ``u_i``, ``v_i`` its low-pass 
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
-E = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
+E = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
 P = SNN.AdEx(N = 10, param = SNN.AdExParameter())
 syn = SNN.SpikingSynapse(E, P, :ge; conn = (p = 0.2, μ = 1.0), LTPParam = SNN.vSTDPParameter())
 SNN.train!(model = SNN.compose(; E, P, syn), duration = 200ms)
@@ -362,7 +362,7 @@ clock-driven (forward Euler).
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
-E = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
+E = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
 P = SNN.IF(N = 10)
 syn = SNN.SpikingSynapse(E, P, :ge; conn = (p = 0.2, μ = 1.0),
                          STPParam = SNN.MarkramSTPParameter(τD = 200ms, τF = 1500ms, U = 0.2))

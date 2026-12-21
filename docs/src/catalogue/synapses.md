@@ -303,7 +303,7 @@ recs = SNN.Receptors(SNN.Receptor(E_rev = 0mV, τr = 0.5ms, τd = 3ms, g0 = 1nS,
                      SNN.Receptor(E_rev = -70mV, τr = 0.5ms, τd = 6ms, g0 = 1nS, target = :GABA))
 P = SNN.IF(N = 10, param = SNN.IFParameter(C = 281pF, gl = 40nS),
            synapse = SNN.MultiReceptorSynapse(recs))
-E = SNN.Poisson(N = 20, param = SNN.PoissonParameter(10Hz))
+E = SNN.PoissonPopulation(N = 20, param = SNN.PoissonParameter(10Hz))
 EP = SNN.SpikingSynapse(E, P, :AMPA; conn = (p = 0.5, μ = 1.0))
 SNN.sim!([E, P], [EP]; duration = 100ms)
 ```

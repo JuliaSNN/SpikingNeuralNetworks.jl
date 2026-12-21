@@ -5,6 +5,29 @@ state only. Under each release, *Fixed* lists the changes that alter simulation 
 changes (*Changed* lists breaking type or signature changes). Complete per-package changelogs: `CHANGELOG.md` of SNNModels, SNNUtils, SNNPlots and CalciumSpike, and
 [`CHANGELOG_2.0.0.md`](https://github.com/JuliaSNN/SNNModels.jl/blob/main/CHANGELOG_2.0.0.md) of SNNModels (every 2.0.0 change with its migration).
 
+## 2.2.0 (SpikingNeuralNetworks 2.2.0, 2026-12-21; SNNModels 2.6.0)
+
+Rename of the `Poisson` population to `PoissonPopulation`. Requires SNNModels 2.6.
+
+### SNNModels 2.6.0
+
+#### Changed
+
+- **`Poisson` renamed `PoissonPopulation`.** The exported name `Poisson` clashed with `Distributions.Poisson` for every script that loaded
+  both packages. `SNNModels.Poisson` remains as a deprecated binding (not exported) to the same type, with a warning at use. Old JLD2 files
+  saved with `Poisson` load into `PoissonPopulation`. The parameter types (`PoissonParameter`, `PoissonHomoParameter`,
+  `PoissonHetParameter`) are unchanged.
+
+### SpikingNeuralNetworks 2.2.0
+
+#### Improved
+
+- **`PoissonPopulation` is exported** (`SNN.PoissonPopulation`); `Poisson` is no longer exported from `SpikingNeuralNetworks`, so
+  `using SpikingNeuralNetworks, Distributions` has no name clash.
+- **`SNN.Poisson` is kept as an alias** of the same type (`SNN.Poisson === SNN.PoissonPopulation`), silent and not exported: existing
+  scripts that write `SNN.Poisson(...)` run unchanged.
+- Compat `SNNModels = "2.6"`.
+
 ## SNNModels 2.5.0 and 2.4.0 (not yet in a SpikingNeuralNetworks release)
 
 Taken from the SNNModels changelog.
