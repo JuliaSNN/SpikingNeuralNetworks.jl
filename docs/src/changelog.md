@@ -20,9 +20,13 @@ Rename of the `Poisson` population to `PoissonPopulation`. Requires SNNModels 2.
 
 ### SpikingNeuralNetworks 2.2.0
 
+#### Breaking changes
+
+- **`Poisson` is no longer exported.** Write `PoissonPopulation(...)` or `SNN.Poisson(...)` where a script used the bare name `Poisson(...)`.
+
 #### Improved
 
-- **`PoissonPopulation` is exported** (`SNN.PoissonPopulation`); `Poisson` is no longer exported from `SpikingNeuralNetworks`, so
+- **`PoissonPopulation` is exported** (`SNN.PoissonPopulation`);
   `using SpikingNeuralNetworks, Distributions` has no name clash.
 - **`SNN.Poisson` is kept as an alias** of the same type (`SNN.Poisson === SNN.PoissonPopulation`), silent and not exported: existing
   scripts that write `SNN.Poisson(...)` run unchanged.
