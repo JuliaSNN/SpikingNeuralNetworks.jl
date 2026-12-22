@@ -5,6 +5,15 @@ state only. Under each release, *Fixed* lists the changes that alter simulation 
 changes (*Changed* lists breaking type or signature changes). Complete per-package changelogs: `CHANGELOG.md` of SNNModels, SNNUtils, SNNPlots and CalciumSpike, and
 [`CHANGELOG_2.0.0.md`](https://github.com/JuliaSNN/SNNModels.jl/blob/main/CHANGELOG_2.0.0.md) of SNNModels (every 2.0.0 change with its migration).
 
+## Unreleased
+
+### SpikingNeuralNetworks
+
+#### Improved
+
+- **The known limitations of the clock are stated with their measured limits** (the clock stops at 2097 s at every `dt`, the step counter is exact up to 2^24 steps), and the custom stimulus
+  example keeps the stored time of the last spike in `Float64`.
+
 ## 2.2.1 (SpikingNeuralNetworks 2.2.1, 2026-12-22; SNNModels 2.6.2)
 
 Documentation release and deployment fix. No change of code or results. Compat stays `SNNModels = "2.6"`; SNNModels 2.6.2 is the current patch release.

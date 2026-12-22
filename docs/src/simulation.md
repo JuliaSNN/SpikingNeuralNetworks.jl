@@ -155,8 +155,13 @@ the model from its configuration and save it again.
 
 - `Float32` only: `HetRec` (refuses a `Float64` step), `CurrentStimulus`, `BalancedStimulus` and
   `Turnover` (refuse a `Float64` target), and the rate and FORCE connections.
-- The clock accumulates rounding at a step that is not exact in `Float32` (e.g. `dt = 0.1ms`):
-  `get_time` drifts, and a `SpikeTimeStimulus` spike can be delivered one step off.
+- The clock is a `Float32` sum of the time steps. At `dt = 0.1ms` `get_time` is wrong by more than
+  half a step after 0.8 s, and at every `dt` it stops growing at 2097 s (2^21 ms). Components that
+  compare or store times (`SpikeTimeStimulus`, `PoissonInterval`, event-driven short-term plasticity,
+  spike records) inherit the error.
+- The step counter `get_step` is a `Float32` too: above 2^24 steps (1678 s at `dt = 0.1ms`, 2097 s at
+  `0.125ms`) neighbouring steps are not distinguished, so a rule that acts every `N` steps
+  (normalisation, scaling, turnover, sampled records) acts several times in a period, or not at all.
 - Delays are counted in steps: after a change of `dt` mid-run, spikes in flight are dropped (if the
   delay in steps changes) or keep their step count.
 - A record closed by a plasticity switch is not reopened by a later switch (`clear_records!` first).
