@@ -16,11 +16,10 @@ Documentation release and deployment fix. No change of code or results. Compat s
 - **The "stable" documentation follows the releases.** `TagBot` created the release tags with `GITHUB_TOKEN`, and tags created that way do not start
   the `Documentation` workflow, so the site held only `v1.0.0` and `dev` and "stable" pointed to `v1.0`. `TagBot` now authenticates with the deploy key
   (`ssh: ${{ secrets.DOCUMENTER_KEY }}`), and the `Documentation` workflow has `workflow_dispatch`, so the documentation of a tag can be built by hand.
-- **Streamlined user guide.** The pages index, getting started, simulation, threads, populations, plasticity, performance and the tutorials are shorter, with
-  the runnable example first and one page per topic; the update order, amplitude signs and clamping of the pair STDP rules are on the plasticity conventions page.
-- **The threads page describes SNNModels 2.6.2**: synapse threshold 3000, tuning of chunk size and threshold together (`train = true` for plastic networks), one
-  decision per plastic synapse, serial weight updates of `vSTDP` and `iSTDPPotential`, and the cases where threading does not pay. Every speed figure
-  on it names its measurement report.
+- **The threads page is rewritten**: a third of its length, the runnable example first, and the behaviour of SNNModels 2.6.2 (automatic choice of the settings, with `train = true` for plastic
+  networks; when threads do not help; measured times).
+- **Shorter guide pages** on plasticity and populations: the update order, amplitude signs and clamping of the pair STDP rules are on the plasticity conventions page, the `IF` equation on the
+  integrate-and-fire page.
 
 ### SNNModels 2.6.2 (2026-12-22)
 
