@@ -9,7 +9,7 @@ a population directly), and the relay population `Identity`. None of them has a 
 
 | Model | Integration |
 |:------|:------------|
-| `Poisson` | one Bernoulli trial per neuron and step, probability ``\nu\,dt`` |
+| `PoissonPopulation` | one Bernoulli trial per neuron and step, probability ``\nu\,dt`` |
 | `VariablePoisson` | forward Euler for ``\eta`` and ``\rho``; one Bernoulli trial per neuron and step, probability ``\nu\,dt/N`` |
 | `InhomogeneousPoisson` | forward Euler for ``\eta_i`` and ``\rho_i``; Bernoulli trial of probability ``1 - e^{-\nu_i dt}`` |
 | `Identity` | none: fires in the step after it receives input |
@@ -17,7 +17,10 @@ a population directly), and the relay population `Identity`. None of them has a 
 The Bernoulli trials draw one random number per spike (geometric skipping for a common rate, thinning for per-neuron rates); when
 the largest per-step probability reaches 3 %, every neuron is tested with one uniform number.
 
-## Poisson population: `Poisson`
+## Poisson population: `PoissonPopulation`
+
+!!! note "Renamed"
+    `Poisson` was renamed `PoissonPopulation` in SNNModels 2.6.0; `SNN.Poisson` remains an alias.
 
 In each step neuron ``i`` fires with probability
 
@@ -36,7 +39,7 @@ with ``\nu_i`` set by the parameter type (`PoissonParameter(rate)` picks one):
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
-P  = SNN.Poisson(N = 100, param = SNN.PoissonParameter(10Hz))
+P  = SNN.PoissonPopulation(N = 100, param = SNN.PoissonParameter(10Hz))
 Ph = SNN.Population(SNN.PoissonParameter(collect(range(1Hz, 50Hz, length = 100))); N = 100)
 SNN.monitor!([P, Ph], [:fire])
 SNN.sim!([P, Ph]; duration = 1s)
@@ -119,7 +122,7 @@ Neuron ``i`` fires in the step after it receives positive input `g` (any target 
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
-P = SNN.Poisson(N = 10, param = SNN.PoissonParameter(50Hz))
+P = SNN.PoissonPopulation(N = 10, param = SNN.PoissonParameter(50Hz))
 Id = SNN.Identity(N = 10)
 s = SNN.SpikingSynapse(P, Id, :g; conn = (μ = 1, p = 1.0))
 model = SNN.compose(; P, Id, s)

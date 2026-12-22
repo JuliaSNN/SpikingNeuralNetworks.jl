@@ -41,7 +41,7 @@ using SpikingNeuralNetworks, CairoMakie
 SNN.@load_units
 E = SNN.IF(N = 80, name = "E")
 I = SNN.IF(N = 20, name = "I")
-input = SNN.Poisson(N = 100, param = SNN.PoissonParameter(10Hz), name = "input")
+input = SNN.PoissonPopulation(N = 100, param = SNN.PoissonParameter(10Hz), name = "input")
 inE = SNN.SpikingSynapse(input, E, :ge, conn = (p = 0.2, μ = 3.0))
 inI = SNN.SpikingSynapse(input, I, :ge, conn = (p = 0.2, μ = 3.0))
 EI = SNN.SpikingSynapse(E, I, :ge, conn = (p = 0.2, μ = 2.0))

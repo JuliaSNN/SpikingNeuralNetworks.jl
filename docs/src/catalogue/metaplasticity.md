@@ -53,7 +53,7 @@ Every `τ`, restores the summed input weight ``W^0_i`` of each neuron at constru
 using SpikingNeuralNetworks
 SNN.@load_units
 E = SNN.IF(N = 100)
-P = SNN.Poisson(N = 200, param = SNN.PoissonParameter(10Hz))
+P = SNN.PoissonPopulation(N = 200, param = SNN.PoissonParameter(10Hz))
 PE = SNN.SpikingSynapse(P, E, :ge; conn = (p = 0.2, μ = 2.0), LTPParam = SNN.STDPGerstner())
 norm = SNN.SynapseNormalization([PE]; param = SNN.MultiplicativeNorm(τ = 20ms))
 model = SNN.compose(; E, P, PE, norm)
@@ -95,7 +95,7 @@ with ``W^t_i`` the current summed weight and ``n_i`` the number of inputs:
 using SpikingNeuralNetworks
 SNN.@load_units
 E = SNN.IF(N = 100)
-P = SNN.Poisson(N = 200, param = SNN.PoissonParameter(10Hz))
+P = SNN.PoissonPopulation(N = 200, param = SNN.PoissonParameter(10Hz))
 PE = SNN.SpikingSynapse(P, E, :ge; conn = (p = 0.2, μ = 2.0))
 AS = SNN.AggregateScaling(E, [PE]; param = SNN.AggregateScalingParameter(E.N, 5Hz))
 model = SNN.compose(; E, P, PE, AS)
@@ -130,7 +130,7 @@ a^{post}_i \leftarrow a^{post}_i + \frac{-a^{post}_i\,dt + \delta_i}{\tau_{post}
 using SpikingNeuralNetworks
 SNN.@load_units
 E = SNN.IF(N = 100)
-P = SNN.Poisson(N = 200, param = SNN.PoissonParameter(20Hz))
+P = SNN.PoissonPopulation(N = 200, param = SNN.PoissonParameter(20Hz))
 PE = SNN.SpikingSynapse(P, E, :ge; conn = (p = 0.2, μ = 2.0))
 TO = SNN.MetaPlasticity(SNN.ActivityDependentTurnover(τ = 50.0f0ms), PE)
 model = SNN.compose(; E, P, PE, TO)

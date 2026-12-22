@@ -27,8 +27,8 @@ A connection selects the compartment (`:s`, `:d1`, `:d2`; `:s`, `:d`) with its f
 using SpikingNeuralNetworks
 SNN.@load_units
 T = SNN.Tripod(N = 10)
-E = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
-I = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
+E = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
+I = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
 E_d1 = SNN.SpikingSynapse(E, T, :glu, :d1; conn = (p = 0.2, μ = 2.0))   # first dendrite
 E_d2 = SNN.SpikingSynapse(E, T, :glu, :d2; conn = (p = 0.2, μ = 2.0))   # second dendrite
 I_s  = SNN.SpikingSynapse(I, T, :gaba, :s; conn = (p = 0.2, μ = 2.0))   # soma
@@ -190,7 +190,7 @@ using SpikingNeuralNetworks
 SNN.@load_units
 param = SNN.MultipodParameter(ds = [400um, 250um => 3um, (150um, 300um)])   # length, length => diameter, or a (min, max) range
 M = SNN.Multipod(N = 10, param = param)
-E = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
+E = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
 syn = SNN.SpikingSynapse(E, M, :glu, :d3; conn = (p = 0.2, μ = 2.0))
 ```
 
@@ -213,7 +213,7 @@ Pages   = ["multicompartment/multipod.jl", "multicompartment/multipod_paper.jl"]
 using SpikingNeuralNetworks
 SNN.@load_units
 B = SNN.BallAndStick(N = 10, param = SNN.BallAndStickParameter(ds = [300um]))
-E = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
+E = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
 syn = SNN.SpikingSynapse(E, B, :glu, :d; conn = (p = 0.2, μ = 2.0))
 model = SNN.compose(; E, B, syn)
 SNN.sim!(; model, duration = 200ms)

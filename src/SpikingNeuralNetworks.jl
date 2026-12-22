@@ -49,12 +49,17 @@ module SpikingNeuralNetworks
     ## Components from SNNModels
     export AdExParameter, DendNeuronParameter, DoubleExpSynapse,
     ExtendedIFParameter, GABAergic, Glutamatergic, IFParameter, Identity,
-    MarkramSTPParameter, MultiplicativeNorm, NMDAVoltageDependency, NoLTP, NoSTP, Poisson,
+    MarkramSTPParameter, MultiplicativeNorm, NMDAVoltageDependency, NoLTP, NoSTP, PoissonPopulation,
     PoissonParameter, Population, PostSpike, Receptor, ReceptorSynapse, ReceptorVoltage,
     Receptors, SingleExpSynapse, SpikeTimeParameter, SpikeTimeStimulus, SpikeTimeStimulusParameter, SpikingSynapse, SpikingSynapseParameter, TripodParameter, iSTDPPotential, iSTDPRate, vSTDPParameter, vSTDPDenseParameter,
-    PoissonLayer, Stimulus, SpikingSynapse, Population, Poisson, StimulusGroup, MultiCompartmentStimulusGroup
+    PoissonLayer, Stimulus, SpikingSynapse, Population, StimulusGroup, MultiCompartmentStimulusGroup
 
     export MarkramSTPParameterHet, MarkramSTPParameter
+
+    ## `Poisson` was renamed `PoissonPopulation` in SNNModels 2.6.0. The old name stays as an alias
+    ## of the same type, NOT exported: an exported `Poisson` would clash with `Distributions.Poisson`.
+    ## It points at `PoissonPopulation` (not at the deprecated `SNNModels.Poisson`) to stay silent.
+    const Poisson = SNNModels.PoissonPopulation
 
     ## Tripod configurations and synapse sets from SNNModels (2.1.0)
     export TripodPaper, PaperScheme, HeunScheme, AbstractTripodScheme,
