@@ -106,7 +106,8 @@ SNN.float_type(E64)                                    # Float64
 SNN.sim!(model, 100ms; neurons_per_thread = 512)       # threaded if Julia has threads
 ```
 
-See [Precision](../simulation.md#Precision) and [Threads](../simulation.md#Threads).
+See [Precision](../simulation.md#Precision). Whether threads pay for your model:
+[Threads and multicore](../threads.md).
 
 ## More scripts
 

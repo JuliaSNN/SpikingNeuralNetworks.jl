@@ -5,10 +5,7 @@ CurrentModule = SNNModels
 ```
 
 After this page you can build a population, choose its neuron, synapse and spike models, and
-know where connections deliver their input. The equations of every model are in the
-[Model catalogue](catalogue/index.md).
-
-A population is `N` units of one model; its state variables are vectors of length `N`.
+know where connections deliver their input. Equations: [Model catalogue](catalogue/index.md).
 
 ```@example populations
 using SpikingNeuralNetworks
@@ -19,7 +16,7 @@ I = SNN.IF(N = 25, param = SNN.IFParameter(τm = 10ms, R = 0.06), name = "I")
 E.v[1:5], I.N
 ```
 
-Every population has `id`, `name`, `param`, `N` and `records`; spiking populations have
+A population is `N` units of one model; its state variables are vectors of length `N`. Every population has `id`, `name`, `param`, `N` and `records`; spiking populations have
 `fire::Vector{Bool}`, the spikes of the last step. Most neuron models have `v` (mV) and an
 external current `I` (pA). Any vector field can be recorded with `monitor!`.
 
@@ -32,12 +29,9 @@ external current `I` (pA). Any vector field can be recorded with `monitor!`.
   (`DoubleExpSynapse()` by default);
 - `spike`: reset, refractory period and adaptive threshold (`PostSpike`).
 
-A step integrates the synaptic variables, computes the synaptic current, then integrates the
-membrane, detects spikes and resets. For `IF` (forward Euler):
-
-```math
-\tau_m \frac{dv}{dt} = -(v - E_l) + R\,(I - w) - R\, I_{syn}.
-```
+A step integrates the synaptic variables, computes the synaptic current, integrates the
+membrane, detects spikes and resets. The equations of `IF`, `AdEx` and the other models are in the
+[catalogue](catalogue/neurons_if.md).
 
 `Population(param; kwargs...)` builds the population that matches a parameter object, e.g.
 `Population(AdExParameter(); synapse = DoubleExpSynapse(), N = 100)` returns an `AdEx`.

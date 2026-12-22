@@ -28,7 +28,9 @@ jobs:
     steps:
       - uses: JuliaRegistries/TagBot@v1
         with:
-          # The repositories default to read-only workflow tokens; `contents: write` above lets
-          # TagBot push tags and create releases. No SSH key: a tag on a commit that changes a
-          # workflow file is refused and must be pushed by hand (TagBot prints the command).
+          # `contents: write` above lets TagBot push tags and create releases. Tags and releases made with
+          # GITHUB_TOKEN do not start other workflows, so the tag would never build the documentation of its
+          # version. The deploy key (a secret with write access to the repository) makes the push start
+          # `documentation.yml`.
           token: ${{ secrets.GITHUB_TOKEN }}
+          ssh: ${{ secrets.DOCUMENTER_KEY }}

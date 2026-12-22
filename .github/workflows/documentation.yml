@@ -8,6 +8,7 @@ on:
       - dev
     tags: '*'
   pull_request:
+  workflow_dispatch: # run on a tag ref ("Use workflow from": the tag) to build and deploy that version
 
 jobs:
   build:

@@ -36,7 +36,7 @@ implement a published plasticity model with these types, compare the points belo
 | Behaviour | Evidence |
 |---|---|
 | Per step: pre pass, post pass, trace `+= 1`, exact decay. A pre and a post spike in the same step give no weight change; the history before does. | `[source: kernels]`, `[measured here]`: `STDPGerstner` A = ±1e-2, tau = 20 ms, dt = 0.1: same step 0.0, post one step after pre +0.00995, pre one step after post -0.00995 |
-| Amplitudes are signed and applied once; they multiply a trace, so the update does not carry `dt`. | `[source: traces]` |
+| Amplitudes are signed and applied once; they multiply a trace, so the update does not carry `dt`. `STDPGerstner` takes signed amplitudes (`A_pre > 0` potentiates pre-before-post, `A_post < 0` depresses post-before-pre; defaults `1e-4`, `-1e-4`); `STDPTriplet` and `STDPWeightDependent` take positive amplitudes and apply the sign in the update; `STDPConfavreux2025` carries the signs in `κ`, `γ`, `α`, `β`. Amplitudes are in the units of `W`: rescale them to the weights of the network. | `[source: traces]` |
 | `STDPMexicanHat` is the exception to the ordering: the spikes of the step are added (Euler) before the update, so same-step spikes interact. A `NaN` result (log of a zero trace) is replaced by 0. | `[source: traces]` |
 | `STDPConfavreux2025`: `α`, `β` are per-spike terms independent of the traces. | `[source: traces]` |
 

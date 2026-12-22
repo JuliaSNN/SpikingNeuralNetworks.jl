@@ -19,8 +19,9 @@ the largest per-step probability reaches 3 %, every neuron is tested with one un
 
 ## Poisson population: `PoissonPopulation`
 
-!!! note "Renamed"
-    `Poisson` was renamed `PoissonPopulation` in SNNModels 2.6.0; `SNN.Poisson` remains an alias.
+!!! note "Name"
+    The type is `PoissonPopulation`. `SNN.Poisson` is an alias of the same type (silent, not exported); the bare name `Poisson`
+    is not exported, so it does not clash with `Distributions.Poisson`.
 
 In each step neuron ``i`` fires with probability
 
