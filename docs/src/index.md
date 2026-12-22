@@ -34,9 +34,11 @@ Install with `] add SpikingNeuralNetworks`, then follow [Getting started](gettin
 | build and run a first network | [Getting started](getting_started.md) |
 | learn by example: neurons, plasticity, save and rerun | Tutorials: [Populations](tutorials/populations.md), [Plasticity](tutorials/plasticity.md), [Simulations](tutorials/simulations.md) |
 | understand populations, connections, stimuli | [Populations](populations.md), [Stimuli](stimuli.md) |
-| run, train, change precision or threads, save | [Running simulations](simulation.md) |
+| run, train, change precision, save | [Running simulations](simulation.md) |
+| use several cores | [Threads and multicore](threads.md) |
 | record and plot | [Recordings](recordings.md), [Visualization](visualization.md) |
 | add plasticity | [Plasticity](plasticity.md) |
 | find a model and its equations | [Model catalogue](catalogue/index.md) |
+| compare the speed with Auryn and Brian2 | [Performance comparison](performance.md) |
 | write a new model | [Model extensions](models_ext.md) |
 | see what changed, upgrade from 1.x | [Changelog](changelog.md) |

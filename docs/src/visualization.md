@@ -13,9 +13,9 @@ and `okabe_ito_10` are re-exported; the other functions are reachable as `SNN.st
 
 ## Theme
 
-Loading SNNPlots applies its Makie theme ([`makie_default!`](@ref)): 600x400 figures, no grid
-lines, frameless legends, and the colour-blind-safe Okabe-Ito palette [`okabe_ito_10`](@ref).
-Call `SNNPlots.makie_default!()` (or [`@makie_default`](@ref)) to restore it after `set_theme!`.
+Loading SNNPlots applies its Makie theme: 600x400 figures, no grid lines, frameless legends and the
+colour-blind-safe Okabe-Ito palette [`okabe_ito_10`](@ref). [`makie_default!`](@ref) (or
+[`@makie_default`](@ref)) restores it after `set_theme!`.
 
 ```@example visualization
 using SpikingNeuralNetworks, CairoMakie

@@ -110,7 +110,8 @@ A rule built in `Float32` is converted to the precision of its synapse but keeps
 
 ## Threads
 
-Start Julia with several threads (`julia -t 8`) and set the number of neurons per chunk:
+Threading is off by default. With several Julia threads (`julia -t 8`), switch it on for one run
+with a chunk size, or let the library choose:
 
 ```@example simulation
 using SpikingNeuralNetworks
@@ -120,17 +121,13 @@ drive = SNN.Stimulus(SNN.PoissonFixed(rate = 2kHz), E, :ge)
 model = SNN.compose(; E, drive, silent = true)
 
 SNN.sim!(model, 100ms; neurons_per_thread = 512)    # this run only
-SNN.set_neurons_per_thread!(512)                    # every following run
-SNN.neurons_per_thread()                            # 512
 SNN.set_neurons_per_thread!(0)                      # off (the default)
 nothing # hide
 ```
 
-Neuron updates, `forward!` and the event-driven STDP, iSTDP and STP updates of `SpikingSynapse`
-are split by neuron range into at most 8 chunks. Results are bit-identical for every setting
-and thread count. `set_optimal_neurons_per_thread!(model)` times a copy of the model for several
-settings and keeps the fastest; `with_neurons_per_thread(f, n)` runs `f()` with a temporary
-setting. What runs in parallel and when it pays: [Threads and multicore](threads.md).
+Results are bit-identical for every setting. Threading does not pay for small or cheap networks:
+which parts run in parallel, how to tune it and when to use processes instead are on
+[Threads and multicore](threads.md).
 
 ## Subnormal numbers
 

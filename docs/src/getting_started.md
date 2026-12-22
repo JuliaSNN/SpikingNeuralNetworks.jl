@@ -50,8 +50,7 @@ nothing # hide
 - `compose` collects everything into a model, a `NamedTuple` with `pop`, `syn`, `stim` and
   the clock `time`.
 
-All numbers are in the unit system of the library (ms, mV, nS, pF, pA); writing the units
-makes this explicit.
+Write the units (`ms`, `mV`, `nS`, ...): the library works in ms, mV, nS, pF and pA.
 
 ## Simulate and record
 
@@ -81,13 +80,9 @@ E fires at about 10 Hz and I at about 20 Hz, irregularly.
 
 ## Next steps
 
-- [Populations](populations.md), [Connections](catalogue/connections.md) and [Stimuli](stimuli.md).
-- [Running simulations](simulation.md): `sim!`, `train!`, time step, precision, threads.
-- [Recordings](recordings.md) and [Visualization](visualization.md).
-- [Plasticity](plasticity.md): STDP, short-term plasticity, `train!`.
-- Tutorials: [Populations](tutorials/populations.md), [Plasticity](tutorials/plasticity.md),
-  [Simulations](tutorials/simulations.md) (save, load, rerun).
-- Dendritic neurons: `SNN.Tripod` (two dendrites), `SNN.BallAndStick` (one), `SNN.Multipod` (1 to 64) and the preset `SNN.TripodPaper`, see
+- Build more: [Populations](populations.md), [Stimuli](stimuli.md), [Plasticity](plasticity.md).
+- Run and read: [Running simulations](simulation.md), [Recordings](recordings.md), [Visualization](visualization.md).
+- Learn by example: the [tutorials](tutorials/populations.md).
+- Find a model and its equations: the [model catalogue](catalogue/index.md); dendritic neurons are in
   [Multicompartment neurons](catalogue/multicompartment.md).
-- [Model catalogue](catalogue/index.md): every model with its equations, integration scheme and reference.
-- [Changelog](changelog.md): what changed in each release.
+- What changed in each release: the [changelog](changelog.md).
