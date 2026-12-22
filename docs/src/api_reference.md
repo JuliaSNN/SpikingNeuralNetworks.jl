@@ -16,6 +16,7 @@ equations and parameter tables; recording and plotting have their own pages.
 | GLIF neurons, heterogeneous parameter forms (`Indexed`) | [GLIF neurons](catalogue/glif.md) |
 | Izhikevich, Hodgkin-Huxley, Morris-Lecar | [Other neuron models](catalogue/neurons_other.md) |
 | Rate and mean-field models (Rate, WilsonCowan, SigmoidRate, HetRec) | [Rate models](catalogue/rate_models.md) |
+| Rate area coupled to a spiking area (`SigmoidRate`, `RateSpikeSynapse`, `SpikeRateSynapse`) | [Coupled rate and spiking areas](catalogue/multiscale.md) |
 | Poisson and other spike sources | [Sources](catalogue/sources.md) |
 | Tripod, BallAndStick, dendrites | [Multicompartment models](catalogue/multicompartment.md) |
 | Synapse and receptor models (incl. alpha synapses, `receptor_matrix`) | [Synapses and receptors](catalogue/synapses.md) |

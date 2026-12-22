@@ -68,7 +68,7 @@ Pages   = ["populations/wilsoncowan.jl"]
 
 Rate units with a time constant and a sigmoid transfer function. The output `r` is a firing rate in library units (kHz,
 `20Hz == 0.02f0`), so the population couples to spiking populations (`SpikeRateSynapse` in, `RateSpikeSynapse` out) and to other
-rate units (`RateSynapse`). Added in SNNModels 2.5.0.
+rate units (`RateSynapse`).
 
 ```math
 \tau \frac{dx}{dt} = -x + g + I, \qquad r = \frac{r_{max}}{1 + e^{-\beta (x - \theta)}}
@@ -97,6 +97,10 @@ carries the units of whatever drives it; ``\beta`` is in 1/[x] and ``\theta`` in
 ``\sum_j W_{ij} \nu_j``; one spike of weight ``W`` makes `x` jump by `W/τ`. A rate model with weights ``W`` is therefore the mean
 field of the same weights on spikes. Weights onto a `SigmoidRate` unit have units of [x]·ms. `RateSpikeSynapse` goes the other way:
 from the rates to a synaptic target of a spiking population ([Connections](connections.md)).
+
+**Fixed points.** The fixed points ``x^* = W r^* + I`` of a network of `SigmoidRate` units are those of the activity form
+``r^* = F(W r^* + I)``. An excitatory-inhibitory Wilson-Cowan model is two `SigmoidRate` populations coupled by four `RateSynapse`
+(example below). Coupling to a spiking population: [Coupled rate and spiking areas](multiscale.md).
 
 !!! note "Relation to the Wilson-Cowan equations"
     The model is the voltage form (Amari; Pinto and Ermentrout) of the Wilson-Cowan equations, without the refractory factor

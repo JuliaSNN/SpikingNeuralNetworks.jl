@@ -5,7 +5,7 @@ state only. Under each release, *Fixed* lists the changes that alter simulation 
 changes (*Changed* lists breaking type or signature changes). Complete per-package changelogs: `CHANGELOG.md` of SNNModels, SNNUtils, SNNPlots and CalciumSpike, and
 [`CHANGELOG_2.0.0.md`](https://github.com/JuliaSNN/SNNModels.jl/blob/main/CHANGELOG_2.0.0.md) of SNNModels (every 2.0.0 change with its migration).
 
-## 2.2.0 (SpikingNeuralNetworks 2.2.0, 2026-12-21; SNNModels 2.6.0)
+## 2.2.0 (SpikingNeuralNetworks 2.2.0, 2026-12-22; SNNModels 2.6.1)
 
 Rename of the `Poisson` population to `PoissonPopulation`. Requires SNNModels 2.6.
 

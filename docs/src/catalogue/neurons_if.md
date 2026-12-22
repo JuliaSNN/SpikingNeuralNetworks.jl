@@ -6,6 +6,7 @@ CurrentModule = SNNModels
 
 `IF`, `AdEx` and `ExtendedIF`. `IF` and `AdEx` combine a neuron model (`param`), a
 [synapse model](synapses.md) (`synapse`, which gives ``I_{syn}``) and spike parameters (`spike`).
+The generalized leaky integrate-and-fire model `GLIF` has its own page: [GLIF neurons](glif.md).
 
 | Model | Reference | Integration |
 |:------|:----------|:------------|
