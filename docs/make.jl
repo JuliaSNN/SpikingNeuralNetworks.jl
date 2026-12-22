@@ -7,6 +7,7 @@ pages = [
     "Getting started" => "getting_started.md",
     "Tutorials" => [
         "Populations" => "tutorials/populations.md",
+        "AdEx firing patterns" => "tutorials/adex_firing_patterns.md",
         "Plasticity" => "tutorials/plasticity.md",
         "Simulations" => "tutorials/simulations.md",
     ],
@@ -22,6 +23,7 @@ pages = [
     "Model catalogue" => [
         "Overview" => "catalogue/index.md",
         "Integrate-and-fire neurons" => "catalogue/neurons_if.md",
+        "GLIF neurons" => "catalogue/glif.md",
         "Izhikevich, Hodgkin-Huxley, Morris-Lecar" => "catalogue/neurons_other.md",
         "Rate models" => "catalogue/rate_models.md",
         "Coupled rate and spiking areas" => "catalogue/multiscale.md",

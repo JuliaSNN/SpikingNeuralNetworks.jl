@@ -9,18 +9,14 @@ trains to the spiking area (`RateSpikeSynapse`), and the spikes of the spiking a
 (`SpikeRateSynapse`). The four parts are documented where their family lives; this page gives the overview, the units, a runnable
 example and what the validation measured.
 
-!!! note "Availability"
-    `SigmoidRate`, `RateSpikeSynapse`, the keyword `conn` of `RateSynapse` and `SpikeRateSynapse`, and the export of `SpikeRateSynapse`
-    are in SNNModels 2.5.0.
-
 ## Building blocks
 
 | Direction | Connection | Equation and details | Weight `conn` |
 |:----------|:-----------|:---------------------|:--------------|
 | rate -> rate | `RateSynapse` | [Connections](connections.md#RateSynapse): ``g_i \leftarrow g_i + \sum_j W_{ij} r_j`` | [x]·ms |
-| spikes -> rate | `SpikeRateSynapse` | [Connections](connections.md#SpikeRateSynapse): ``g_i \leftarrow g_i + W_{ij}/dt`` per spike | [x]·ms |
-| rate -> spikes | `RateSpikeSynapse` | [Connections](connections.md#RateSpikeSynapse): ``g_i \leftarrow g_i + dt \sum_j W_{ij} r_j`` | per-spike increment of the target (e.g. nS) |
-| rate unit | `SigmoidRate` | [Rate models](rate_models.md#Sigmoid-rate-units:-SigmoidRate): ``\tau\,dx/dt = -x + g + I``, ``r = F(x)`` | |
+| spikes -> rate | `SpikeRateSynapse` | [Connections](connections.md#SpikeRateSynapse-and-RateSpikeSynapse): ``g_i \leftarrow g_i + W_{ij}/dt`` per spike | [x]·ms |
+| rate -> spikes | `RateSpikeSynapse` | [Connections](connections.md#SpikeRateSynapse-and-RateSpikeSynapse): ``g_i \leftarrow g_i + dt \sum_j W_{ij} r_j`` | per-spike increment of the target (e.g. nS) |
+| rate unit | `SigmoidRate` | [Rate models](rate_models.md): ``\tau\,dx/dt = -x + g + I``, ``r = F(x)`` | |
 
 Population side: a `SigmoidRate` accepts any target symbol (mapped to `g`); its output `r` is the field read by `RateSynapse` and
 `RateSpikeSynapse`. `RateSpikeSynapse` takes the target of a `SpikingSynapse` (`sym`, `comp`): `:ge`, `:gi` of `IF`, the receptor of a

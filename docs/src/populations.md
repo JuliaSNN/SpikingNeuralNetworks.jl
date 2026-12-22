@@ -65,7 +65,7 @@ Multicompartment models take the compartment as an extra argument (`:s`, `:d`, `
 | fast point neuron | `IF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | spike initiation and adaptation, heterogeneous parameters | `AdEx` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
 | three conductances (E, PV, SST) | `ExtendedIF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
-| Allen Cell Types Database models, BMTK / NEST `glif_psc` networks | `GLIF` | [Integrate-and-fire neurons](catalogue/neurons_if.md) |
+| Allen Cell Types Database models, BMTK / NEST `glif_psc` networks | `GLIF` | [GLIF neurons](catalogue/glif.md) |
 | Izhikevich firing patterns | `IZ` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](catalogue/neurons_other.md) |
 | conductance-based spike generation | `HH`, `MorrisLecar` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](catalogue/neurons_other.md) |
 | dendritic integration, NMDA spikes | `Tripod`, `BallAndStick`, `Multipod` | [Multicompartment neurons](catalogue/multicompartment.md) |

@@ -53,6 +53,38 @@ list of a population is built once per step and shared by its connections and re
 custom component must not write `pop.fire` between `integrate!` and the end of the step. A step
 that throws is a fatal error: build the model again.
 
+## Delayed current injection with `perturbation!`
+
+`perturbation!` is called as `perturbation!(; P, C, S, t, dt, start_time)` before every step, with
+`P`, `C`, `S` the vectors of populations, connections and stimuli. `t` is the time since the start
+of the current `sim!` call, so the model time is `start_time + t`. A function that writes a
+current into `pop.I` switches it on at `t0` and off at `t1` without any change to the library;
+the same call works across successive `sim!` calls because it uses the model time.
+
+```@example simulation
+using SpikingNeuralNetworks
+SNN.@load_units
+
+# Returns a perturbation function: current `I` between t0 and t1, zero elsewhere.
+function pulse_current(pop, I; t0, t1)
+    return function (; P, C, S, t, dt, start_time)
+        now = start_time + t
+        pop.I .= (t0 <= now < t1) ? I : 0pA
+    end
+end
+
+E = SNN.AdEx(N = 1, param = SNN.AdExParameter(R = 0.5GΩ, τm = 20ms, a = 0nS, b = 5pA))
+SNN.monitor!(E, [:v, :fire])
+model = SNN.compose(; E, silent = true)
+SNN.sim!(; model, duration = 600ms,
+         perturbation! = pulse_current(E, 65pA; t0 = 100ms, t1 = 400ms))
+st = SNN.spiketimes(E)[1]
+extrema(st)   # all spike times lie between 100 ms and 400 ms
+```
+
+For a full firing-pattern example driven this way see the tutorial
+[AdEx firing patterns](tutorials/adex_firing_patterns.md).
+
 ## Precision
 
 Models run in `Float32` by default. Build the populations with `VFT = Vector{Float64}` for a

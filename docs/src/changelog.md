@@ -2,8 +2,104 @@
 
 All history of the library, newest release first. The rest of the documentation describes the current
 state only. Under each release, *Fixed* lists the changes that alter simulation or analysis results, *Improved* all other
-changes. Complete per-package changelogs: `CHANGELOG.md` of SNNModels, SNNUtils, SNNPlots and CalciumSpike, and
+changes (*Changed* lists breaking type or signature changes). Complete per-package changelogs: `CHANGELOG.md` of SNNModels, SNNUtils, SNNPlots and CalciumSpike, and
 [`CHANGELOG_2.0.0.md`](https://github.com/JuliaSNN/SNNModels.jl/blob/main/CHANGELOG_2.0.0.md) of SNNModels (every 2.0.0 change with its migration).
+
+## SNNModels 2.5.0 and 2.4.0 (not yet in a SpikingNeuralNetworks release)
+
+Taken from the SNNModels changelog.
+
+### SNNModels 2.5.0 (2026-12-06)
+
+Heterogeneous `GLIF` and alpha-synapse parameters, the double-alpha synapse and multi-receptor connections, for networks of many populations with several receptors per target; and coupled rate and spiking networks (`SigmoidRate`, `RateSpikeSynapse`, explicit weight matrices for the rate connections).
+
+#### Improved
+
+- **Heterogeneous `GLIF` parameters.** Every numeric field of `GLIFParameter` takes one of three forms: a scalar (compiled like 2.4.0,
+  bit-identical results, the same step time within the noise), a vector with one entry per neuron, or `Indexed(table, index)` (one table
+  row per parameter set, a `UInt8`/`UInt16` row map shared by the fields). The after-spike-current fields are tables with one column per
+  current. New: `Cst`, `Indexed`, `compact_index`, `sample_rows`, `table_field`, `GLIFParameter(table_of_parameters, index)`,
+  `refresh_coefficients!`. The per-step coefficients are computed once per table row (or neuron) and per `dt`; no allocation per step.
+  Below 70 000 neurons an `Indexed` parameter is expanded per neuron for the coefficient stage, above it the stage reads the row table
+  through the map (faster at large N, less memory).
+- **`AlphaCurrentSynapse`: per-neuron or per-row time constants** (`τ` as a vector, a matrix `N x receptors` or an `Indexed` table), with
+  the exact-mean coefficients computed once per row and receptor. The plain call `AlphaCurrentSynapse(τ = [...], names = ...)` is unchanged.
+- **New synapse type `DoubleAlphaCurrentSynapse(; τ_fast, τ_slow, amp_slow, names, polarity)`**: ports of the `glif_psc_double_alpha` kind. One
+  weight per port drives a fast and a slow alpha function (`amp_slow` times the weight); the three kinetics are per-port vectors, matrices
+  `N x ports` or `Indexed` tables; exact-mean integration. Its port matrix `receptor_matrix(population)` (`n_ports x N`) is the buffer that
+  connections write to; the buffers `:r1 .. :rn` are its rows.
+- **Receptor polarity** (`AlphaCurrentSynapse` and `DoubleAlphaCurrentSynapse`: `polarity = [:exc, :inh, ...]`, `exc = ..., inh = ...` for the
+  single-alpha one). A `SpikingSynapse` (also the multi-receptor form, per receptor) warns on weights of the opposite sign;
+  `monitor!(E, [:syn_curr_exc, :syn_curr_inh])` records the two parts of `syn_curr`.
+- **Multi-receptor `SpikingSynapse`**: one connection object per (presynaptic, postsynaptic) population pair that carries every receptor of the target, with a receptor
+  index and a delay per synapse (`SpikingSynapse(pre, post; i, j, w, receptor, delaytime)`, or `receptor = ...` with a sparse `conn`). Repeated (post, pre) pairs stay separate synapses.
+  Delays are queued by arrival step, so a step costs the synapses emitted and arriving and no pass over the receptor matrix; the sums equal those of one single-receptor object per receptor,
+  bit for bit, also threaded. For 4371 neurons, 10 receptors, 53 delays and 4 Hz firing, one thread: 12 us per step for 1e6 synapses against 61 us for ten single-receptor objects; 361
+  pair objects of 20k synapses cost 0.44 ms per step against 5.3 ms for 3610 objects (`validation/multi_receptor` of the JuliaSNN publication; indicative, the machine was loaded).
+  No plasticity on these objects (an `ArgumentError`). Works on `AlphaCurrentSynapse` (receptor `k` is row `k`) and on `DoubleAlphaCurrentSynapse` (receptor `k` is port `k`).
+- **`receptor_matrix(post)`**: the receptor buffers of `AlphaCurrentSynapse` and the ports of `DoubleAlphaCurrentSynapse` are the rows of one `n x N` matrix (the buffers `:r1 .. :rn` are views of its rows).
+  `SpikingSynapse`, `PoissonStimulus`, `SpikeTimeStimulus` and `PoissonStimulusLayer` type their target variable separately from the weights, so they accept such a row.
+- **Saved files.** Models written by 2.4.0 with GLIF populations load with the current types (`upgrade_typemap`, JLD2 function type map)
+  and continue bit for bit (also the connections and stimuli of such files, which gained the type parameter `GT`); `SNNsave` writes a format entry and `SNNload` refuses a newer format with a readable error.
+
+- **`SigmoidRate`** (with `SigmoidRateParameter`): rate units `τ dx/dt = -x + g + I`, `r = rmax / (1 + exp(-β (x - θ)))`, with `r` in kHz
+  (library units), forward Euler, Float32 and Float64, deterministic initial state `x = 0`. Defaults `τ = 10ms`, `rmax = 100Hz`, `β = 1`,
+  `θ = 4`. The logistic is computed as `(rmax/2)(1 + tanh(β (x - θ)/2))` so that the Float32 loop vectorises; exactly `rmax/2` at `θ`, exactly
+  0 far below it. A spike of weight `W` delivered by `SpikeRateSynapse` makes `x` jump by `W/τ`; an excitatory-inhibitory Wilson-Cowan model is
+  two `SigmoidRate` populations coupled by `RateSynapse` (voltage form, without the refractory factor). Invalid parameters (`τ`, `rmax`, `β`
+  not positive, or any not finite) raise an `ArgumentError` (`test/pop/sigmoid_rate.jl`, Float64 entry in `test/pop/precision_populations.jl`).
+- **`RateSpikeSynapse`** (exported): from a `SigmoidRate` population to any synaptic target of a spiking population (`IF` receptors, dendrites
+  of `Tripod`/`Multipod`/`BallAndStick`, `Identity`), `g_i += dt Σ_j W_ij r_j`: the expected input of Poisson trains of rates `r_j` with
+  per-spike weights `W_ij` (the weight of a `SpikingSynapse`). Deterministic: the target gets the mean of the Poisson input, not its
+  fluctuations. Mean conductance of an `IF` target: `W r τe` in continuous time, `W r (τe - dt)` with `SingleExpSynapse` and `W r τre τde`
+  with `DoubleExpSynapse` (forward Euler; tested in `test/syn/rate_connections.jl`). `conn` is a matrix or the `SpikingSynapse` connectivity
+  `NamedTuple`; another presynaptic population raises an `ArgumentError`. A two-way coupled network is tested in `test/network/multiscale.jl`.
+- `RateSynapse` and `SpikeRateSynapse` accept an explicit weight matrix `conn` (size `N_post x N_pre`; with `μ` or `p` an `ArgumentError`, of
+  another size a `DimensionMismatch`). The random weights (`μ`, `p`) are drawn with the same calls as before.
+- `SpikeRateSynapse` is exported (`SNNModels.SpikeRateSynapse` still works).
+- The `WilsonCowan` docstring points to `SigmoidRate` for the excitatory-inhibitory Wilson-Cowan model (`WilsonCowan` itself is unchanged).
+- The history notes in the docstrings of `RateSynapse` and `SpikeRateSynapse` (behaviour up to 1.8.4, a former Brian2 link) were removed; that
+  history is in this changelog.
+
+#### Changed
+
+- `GLIFParameter` has one type parameter per field (`GLIFParameter{FT,...}`); the keyword `VFT` of its constructor is dropped
+  (`GLIFParameter(; FT = Float32)` sets the precision). Code that names the old type parameters needs the new ones; `@update` on a
+  Float64 `GLIFParameter` rebuilds with the default `FT`, as before.
+- `AlphaCurrentSynapse`, `AlphaCurrentSynapseVars` and `GLIF` have more type parameters and fields; `SpikingSynapse` and the three stimuli have the type parameter `GT` (target variable).
+
+#### Fixed
+
+- `RateSynapse` and `SpikeRateSynapse` onto a Float64 population wrote into a Float32 copy of its input `g`: the coupling was missing, without
+  an error. `SpikeRateSynapse` raised a `MethodError` with a Float64 step. Both now take the precision of their target (weights, parameter,
+  aliased `g` and rates) and refuse mixed precisions with an `ArgumentError` naming both types. Results change only for Float64 rate networks
+  (which had no coupling). Float32 rate models are bit-identical: weights of the random path against a copy of the old formula
+  (`test/syn/rate_connections.jl`, T10), the `Rate`/`WilsonCowan` loops against copies of the old loops (`test/pop/ml_rate_update_loop.jl`),
+  and SHA-1 digests of the state, weights and records of a `Rate`/`WilsonCowan`/`RateSynapse`/`SpikeRateSynapse` network after construction,
+  200 ms of `sim!` and 50 ms of `train!` are identical between 2.3.1 and this version.
+
+### SNNModels 2.4.0
+
+New model `GLIF` (the generalized leaky integrate-and-fire neurons of Teeter et al. 2018, the point models of the Allen Cell Types
+Database, levels 1 to 5) and the synapse `AlphaCurrentSynapse`. Additive: existing models are unchanged (results identical).
+
+#### Improved
+
+- **`GLIF`** with **`GLIFParameter`**: LIF, LIF-R, LIF-ASC, LIF-R-ASC and LIF-R-ASC-A, selected by the three mechanism flags of NEST
+  `glif_psc` (`GLIFParameter(level)` sets them; other combinations are an error, as in NEST). The model is linear between spikes and is
+  integrated exactly for an input held at its step mean: exponential step of the membrane, exact means of the after-spike currents and of
+  the synaptic current over the step, exact spike and voltage threshold components (the voltage component follows the membrane whatever
+  drives it, the synaptic current included). Reset from the voltage that crossed the threshold; refractory period with the state frozen and
+  the decays over `t_ref` applied at the spike. Float32 and Float64, threaded chunks, no allocation. Spike times agree with NEST
+  `glif_psc` (dt 0.1 ms) and with the Allen SDK as both step sizes shrink (`validation/glif` of the JuliaSNN publication).
+  Cost per neuron and step (one thread, N = 10 000, Float32): 1.4 ns for level 1 and 2.0 ns for level 5 with one receptor, 6.2 ns for
+  level 5 with the four BMTK receptors; IF with `CurrentSynapse` 1.0 ns (`bench/glif_bench.jl`).
+- **`glif_parameter_from_allen`**, **`glif_parameter_from_nest`**, **`glif_synapse_from_nest`**: `GLIFParameter` from an Allen
+  `neuron_config` dictionary (SI units, `coeffs` applied, the BMTK mapping) or from a NEST / BMTK `glif_psc` dictionary, and the
+  receptors of its `tau_syn`. Dictionary input (no JSON dependency).
+- **`AlphaCurrentSynapse`**: any number of current-based alpha-function receptors (`:r1 .. :rn` or names), selected by the connection
+  (NEST `receptor_type` k is `:rk`), signed weights in pA, weight `w` peaks at `w` at `t = τ` (the NEST normalisation). Exact propagation
+  and exact step-mean current. Works with every generalized IF population.
 
 ## 2.1.0 (SpikingNeuralNetworks 2.1.0; SNNModels 2.1.0 to 2.3.0; SNNUtils 1.1.0; CalciumSpike 1.1.0)
 
