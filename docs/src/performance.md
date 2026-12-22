@@ -148,7 +148,7 @@ rate of each input neuron.
 
 ## Notes
 
-- **Not measured:** threading, MPI and OpenMP, which are not included in these comparisons.
+- **Not measured here:** threading, MPI and OpenMP. Threaded timings are on [Threads and multicore](threads.md).
 - **Precision:** `Float64` populations cost 1.4 to 4 times the `Float32` ones, depending on the
   model, and 2.3 times on the E/I network.
 - **Single-step calls** (very small networks stepped one `train!` call at a time, as in the plasticity tests above; SNNModels 2.0.1):

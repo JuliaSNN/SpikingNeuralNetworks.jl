@@ -43,7 +43,7 @@ SNN.sim!(; model, duration = 500ms)
 nothing # hide
 ```
 
-Stimuli are applied at the start of each step, before the populations are integrated.
+Stimuli are applied at the start of each step, before the populations are integrated (the order of a step is in [Running simulations](simulation.md)).
 
 ## Choosing the target neurons
 

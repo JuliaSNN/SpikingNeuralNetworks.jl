@@ -69,7 +69,7 @@ E = SNN.GLIF(N = 100, param = SNN.GLIFParameter(table, index),
 The step coefficients (exponentials of the step) are computed once per table row, or per neuron for vector fields, and again when
 `dt` changes. After editing the arrays of `param` in place, call `refresh_coefficients!(E)`.
 
-!!! warning "Breaking change in SNNModels 2.5.0"
+!!! note "Type parameters"
     `GLIFParameter` has one type parameter per field (`GLIFParameter{FT,...}`) and the keyword `VFT` of its constructor is
     dropped: `GLIFParameter(; FT = Float32)` sets the precision. Code that names the old type parameters needs the new ones.
     `AlphaCurrentSynapse`, `AlphaCurrentSynapseVars` and `GLIF` have more type parameters, and `SpikingSynapse` and the three

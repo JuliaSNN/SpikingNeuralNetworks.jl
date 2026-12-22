@@ -5,6 +5,52 @@ state only. Under each release, *Fixed* lists the changes that alter simulation 
 changes (*Changed* lists breaking type or signature changes). Complete per-package changelogs: `CHANGELOG.md` of SNNModels, SNNUtils, SNNPlots and CalciumSpike, and
 [`CHANGELOG_2.0.0.md`](https://github.com/JuliaSNN/SNNModels.jl/blob/main/CHANGELOG_2.0.0.md) of SNNModels (every 2.0.0 change with its migration).
 
+## 2.2.1 (SpikingNeuralNetworks 2.2.1, 2026-12-22; SNNModels 2.6.2)
+
+Documentation release and deployment fix. No change of code or results. Compat stays `SNNModels = "2.6"`; SNNModels 2.6.2 is the current patch release.
+
+### SpikingNeuralNetworks 2.2.1
+
+#### Improved
+
+- **The "stable" documentation follows the releases.** `TagBot` created the release tags with `GITHUB_TOKEN`, and tags created that way do not start
+  the `Documentation` workflow, so the site held only `v1.0.0` and `dev` and "stable" pointed to `v1.0`. `TagBot` now authenticates with the deploy key
+  (`ssh: ${{ secrets.DOCUMENTER_KEY }}`), and the `Documentation` workflow has `workflow_dispatch`, so the documentation of a tag can be built by hand.
+- **The threads page is rewritten**: a third of its length, the runnable example first, and the behaviour of SNNModels 2.6.2 (automatic choice of the settings, with `train = true` for plastic
+  networks; when threads do not help; measured times).
+- **Shorter guide pages** on plasticity and populations: the update order, amplitude signs and clamping of the pair STDP rules are on the plasticity conventions page, the `IF` equation on the
+  integrate-and-fire page.
+
+### SNNModels 2.6.2 (2026-12-22)
+
+Patch release: performance fix for plastic synapses with `neurons_per_thread > 0`. No change of results: bit-identical for every setting and thread count.
+
+#### Improved
+
+- **One threading decision per plastic synapse.** The delivery, the weight passes of the STDP rules and the short-term plasticity of a synapse with a rule used to count different operations against
+  `SYN_MIN_OPS` (the delayed delivery added `Npost / 4` for its arrival pass, the weight passes did not), so at thresholds of 2000 to 3000 the delivery ran threaded and the weight passes serial, and the weights
+  written by one core were read by the others. Now `prepare_spikes!` decides once per step and synapse, from the running mean (window of 32 steps) of the operations of the synapse, and every kernel reads the
+  decision. The decision switches to threaded at 1.25 times `SYN_MIN_OPS[]` and back below 0.75 times, so it does not flip when the activity fluctuates around the threshold; it depends on the spikes only, never on time.
+  `SYN_MIN_OPS[] = 0` threads every plastic synapse and `typemax(Int)` none. A synapse without plasticity keeps the rule of the operations of the step. The weight passes of vSTDP, vSTDPDense and `iSTDPPotential` are
+  serial: only the delivery counts for the decision of their synapse. Against 2.6.1 with `neurons_per_thread = 512` (4 / 8 threads): AdEx with STDP, 10 000 neurons, 14 % / 9 % faster, with normalisation
+  13 % / 8 %; no network of the comparison (33 cases) is slower. The default threshold stays 3000.
+- The state of the decision is kept in `ChunkPtr` (not part of the saved state: `upgrade_typemap` reads a stored `ChunkPtr` as an empty one, so files of 2.5.0 and 2.6.1 load, and files written by this version
+  load in 2.6.1 with a JLD2 warning about the two dropped fields).
+
+### SNNModels 2.6.1 (2026-12-22)
+
+Patch release: faster threaded synapses, docstring and reference clean-up, new tests. No change of results. Version 2.6.0 was not registered: updating from 2.5.0 brings the changes of both releases.
+
+#### Improved
+
+- **Threaded synapses start at 3000 operations per step** (`SNNModels.SYN_MIN_OPS[]`, was 8000; spikes times fan-out). With the old value the spike delivery of most networks stayed on one core. Only runs with
+  `neurons_per_thread > 0` are affected; results are bit-identical for any value. `SNNModels.SYN_MIN_OPS[] = 8000` restores the old threshold.
+- **`set_optimal_neurons_per_thread!` also chooses the synapse threshold.** The keyword `syn_min_ops = [1000, 3000, 8000]` lists the candidates (a single value keeps the threshold fixed), timed jointly with
+  the `neurons_per_thread` candidates; every returned row has the new field `syn_min_ops`. Candidates are timed interleaved after a warm-up (`warmup`, in steps), and threading off and the larger threshold are
+  preferred unless another candidate is faster by more than 3 %. `train = true` times `train!` instead of `sim!`, which includes the plasticity kernels.
+- The docstrings of `src/` describe the current behaviour only; the version-history and bug notes they carried are in the SNNModels changelog. New behavioural test of the AdEx firing patterns
+  (`test/pop/adex_firing_patterns.jl`).
+
 ## 2.2.0 (SpikingNeuralNetworks 2.2.0, 2026-12-22; SNNModels 2.6.1)
 
 Rename of the `Poisson` population to `PoissonPopulation`. Requires SNNModels 2.6.

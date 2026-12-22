@@ -102,26 +102,11 @@ EE.LTPVars.tpre == tpre
 
 ## Pair and triplet STDP
 
-`STDPGerstner`, `STDPConfavreux2025`, `STDPWeightDependent` and `STDPTriplet` follow the
-ordering of Auryn and Brian2. In each step:
-
-1. for each presynaptic spike, the post-before-pre term is applied to its outgoing synapses;
-2. for each postsynaptic spike, the pre-before-post term is applied to its incoming synapses;
-3. the neurons that fired add 1 to their traces, and all traces decay by `exp(-dt/τ)`.
-
-Traces are read before the spikes of the step are added, so a pre and a post spike in the same
-step do not interact. Only the weights of neurons that fired are updated and clamped to
-`[Wmin, Wmax]`. For one pair with ``Δt = t_{post} - t_{pre}``, `STDPGerstner` gives
-
-```math
-Δw = \begin{cases} A_{pre}\, e^{-Δt/τ_{pre}} & Δt > 0 \\ A_{post}\, e^{Δt/τ_{post}} & Δt < 0 \end{cases}
-```
-
-Signs: `STDPGerstner` amplitudes are signed (`A_pre > 0` potentiates pre-before-post, `A_post < 0`
-depresses post-before-pre; defaults `1e-4`, `-1e-4`). `STDPTriplet` and `STDPWeightDependent` use
-positive amplitudes with the sign in the update; `STDPConfavreux2025` carries the signs in `κ`, `γ`,
-`α`, `β`.
-Amplitudes are in the units of `W`; rescale them to the weights of your network.
+`STDPGerstner`, `STDPConfavreux2025`, `STDPWeightDependent` and `STDPTriplet` read the traces before
+the spikes of the step are added, so a pre and a post spike in the same step do not interact. The
+update order, the signs of the amplitudes and the clamping to `[Wmin, Wmax]` are in
+[Plasticity: conventions and implementation notes](catalogue/plasticity_conventions.md#Pair-STDP).
+Amplitudes are in the units of `W`: rescale them to the weights of your network.
 
 ## Inhibitory, voltage-based and short-term plasticity
 
