@@ -7,7 +7,7 @@ CurrentModule = SNNModels
 `GLIF` implements the point models of the Allen Cell Types Database (Teeter et al. 2018), levels 1 to 5, with the
 validation rules of NEST `glif_psc`. Parameters can differ across the neurons of one population, so a network of many
 cell types needs one population, not one per type. The default synapse is `AlphaCurrentSynapse`
-([Synapse and receptor models](synapses.md)). Added in SNNModels 2.4.0; heterogeneous parameters in 2.5.0.
+([Synapse and receptor models](synapses.md)).
 
 | Model | Reference | Integration |
 |:------|:----------|:------------|

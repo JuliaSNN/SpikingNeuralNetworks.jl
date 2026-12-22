@@ -199,8 +199,23 @@ g_i \leftarrow g_i + dt \sum_j W_{ij}\, r_j
 
 ``r_j`` is the rate of `pre` in kHz and ``W_{ij}`` has the meaning of the weight of a `SpikingSynapse`: the target receives the
 expected input of Poisson trains of rates ``r_j``. The input is deterministic, the mean of the Poisson input without its
-fluctuations. `conn` is a matrix or the `SpikingSynapse` connectivity `NamedTuple`; a presynaptic population that is not a
-`SigmoidRate` raises an `ArgumentError`.
+fluctuations. `conn` is a matrix or the `SpikingSynapse` connectivity `NamedTuple` (e.g. `(p = 1.0, μ = 24nS)`); a matrix of another
+size raises a `DimensionMismatch`, a presynaptic population that is not a `SigmoidRate` an `ArgumentError` (the output of `Rate` is a
+`tanh`, not a rate). Negative weights are accepted as for `SpikingSynapse`: inhibition onto a conductance target goes through `:gi`.
+
+Conventions shared by the rate connections (time in ms, rates in kHz):
+
+- into a rate unit, one weight means the same input from a rate (`RateSynapse`: ``W_{ij} r_j``) and from a spike train
+  (`SpikeRateSynapse`: ``W_{ij} S_j(t)``, time average ``W_{ij} \nu_j``), so a rate model with weights ``W`` is the mean field of
+  the same weights on spikes;
+- into a spiking target, the weight of a `RateSpikeSynapse` is the per-spike increment of a `SpikingSynapse`; the connection adds
+  its expected value ``dt \sum_j W_{ij} r_j`` per step.
+
+Mean conductance of an `IF` target with a constant rate ``r``: ``W r \tau_e`` in continuous time; with the forward-Euler synapse
+updates ``W r (\tau_e - dt)`` for `SingleExpSynapse` and ``W r\, \tau_{re} \tau_{de}`` for `DoubleExpSynapse` (its kernel is not
+normalised). The input written in a step is used by the target in the next step.
+
+Setting up a coupled network and its measured limits: [Coupled rate and spiking areas](multiscale.md).
 
 ```julia
 using SpikingNeuralNetworks

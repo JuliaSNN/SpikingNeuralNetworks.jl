@@ -26,6 +26,7 @@ pages = [
         "GLIF neurons" => "catalogue/glif.md",
         "Izhikevich, Hodgkin-Huxley, Morris-Lecar" => "catalogue/neurons_other.md",
         "Rate models" => "catalogue/rate_models.md",
+        "Coupled rate and spiking areas" => "catalogue/multiscale.md",
         "Spike sources" => "catalogue/sources.md",
         "Multicompartment neurons" => "catalogue/multicompartment.md",
         "Synapse and receptor models" => "catalogue/synapses.md",
