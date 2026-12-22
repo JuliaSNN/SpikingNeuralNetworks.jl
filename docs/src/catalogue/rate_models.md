@@ -180,7 +180,7 @@ dendrites the soma relaxes to their mean with time constant ``τ_m/k``), baselin
 using SpikingNeuralNetworks
 SNN.@load_units
 H = SNN.Population(SNN.HetRecParameter(Nd = 3, overlap = 0.2); N = 20)
-P = SNN.Poisson(N = 50, param = SNN.PoissonParameter(20Hz))
+P = SNN.PoissonPopulation(N = 50, param = SNN.PoissonParameter(20Hz))
 s = SNN.SpikingSynapse(P, H, :glu; conn = (μ = 1, p = 0.2))
 model = SNN.compose(; P, H, s)
 SNN.monitor!(H, [:fire, :v_s])

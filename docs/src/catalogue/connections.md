@@ -86,7 +86,7 @@ using SpikingNeuralNetworks
 SNN.@load_units
 syn = SNN.AlphaCurrentSynapse(τ = [2.0, 5.0, 8.0])
 E = SNN.GLIF(N = 20, param = SNN.GLIFParameter(1), synapse = syn)
-P = SNN.Poisson(N = 10, param = SNN.PoissonParameter(10Hz))
+P = SNN.PoissonPopulation(N = 10, param = SNN.PoissonParameter(10Hz))
 # three synapses from presynaptic neuron 1: receptors 1 and 3 on neuron 5 (two separate synapses), receptor 2 on neuron 7
 dt = 0.25
 c = SNN.SpikingSynapse(P, E; i = [5, 5, 7], j = [1, 1, 1], w = [10.0, -4.0, 6.0], receptor = [1, 3, 2],

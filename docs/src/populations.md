@@ -72,7 +72,7 @@ Multicompartment models take the compartment as an extra argument (`:s`, `:d`, `
 | firing-rate units | `Rate`, `WilsonCowan`, `SigmoidRate` | [Rate models](catalogue/rate_models.md) |
 | a rate area coupled to a spiking area | `SigmoidRate` with `RateSpikeSynapse`, `SpikeRateSynapse` | [Coupled rate and spiking areas](catalogue/multiscale.md) |
 | stochastic units with heterogeneous dendritic timescales | `HetRec` | [Rate models](catalogue/rate_models.md) |
-| background or input spike trains | `Poisson`, `VariablePoisson`, `InhomogeneousPoisson` | [Spike sources](catalogue/sources.md) |
+| background or input spike trains | `PoissonPopulation`, `VariablePoisson`, `InhomogeneousPoisson` | [Spike sources](catalogue/sources.md) |
 | relaying spikes | `Identity` | [Spike sources](catalogue/sources.md) |
 
 Populations are `Float32` unless built with `VFT = Vector{Float64}` (see

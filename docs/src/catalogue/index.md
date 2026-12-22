@@ -16,7 +16,7 @@ Units (`SNN.@load_units`): ms, mV, pA, pF, nS, cm, μM; rates per ms (`Hz = 1e-3
 | Other single-compartment neurons | `IZ` (Izhikevich), `HH` (Hodgkin-Huxley), `MorrisLecar` | [Izhikevich, Hodgkin-Huxley, Morris-Lecar](neurons_other.md) |
 | Rate models | `Rate`, `WilsonCowan`, `SigmoidRate`, `HetRec` | [Rate models](rate_models.md) |
 | Rate and spiking areas coupled | `SigmoidRate`, `RateSynapse`, `SpikeRateSynapse`, `RateSpikeSynapse` | [Coupled rate and spiking areas](multiscale.md) |
-| Spike sources | `Poisson` (homogeneous, heterogeneous, variable rate), `InhomogeneousPoisson`, `Identity` | [Spike sources](sources.md) |
+| Spike sources | `PoissonPopulation` (homogeneous, heterogeneous, variable rate), `InhomogeneousPoisson`, `Identity` | [Spike sources](sources.md) |
 | Multicompartment neurons | `Tripod`, `TripodPaper`, `BallAndStick`, `Multipod`, dendrite geometry (`Dendrite`, `Physiology`) | [Multicompartment neurons](multicompartment.md) |
 | Synapse and receptor models | `DeltaSynapse`, `CurrentSynapse`, `SingleExpSynapse`, `DoubleExpSynapse`, `DoubleExpCurrentSynapse`, `ReceptorSynapse`, `MultiReceptorSynapse`, `AlphaCurrentSynapse`, `DoubleAlphaCurrentSynapse`, `Confavreux2025Synapse`, `Receptor`, `NMDAVoltageDependency` | [Synapse and receptor models](synapses.md) |
 | Connections | `SpikingSynapse` (also multi-receptor), `RateSynapse`, `SpikeRateSynapse`, `RateSpikeSynapse`, `FLSynapse`, `PINningSynapse`, `EmptySynapse`, connectivity rules of `sparse_matrix` | [Connections](connections.md) |
