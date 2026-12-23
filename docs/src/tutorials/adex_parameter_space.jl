@@ -98,11 +98,11 @@ function library_run(; τm, a, τw, b, Vr, I, R = 0.5, t_on = 20.0, t_off = 520.
     model = SNN.compose(; E, silent = true)
     step_current!(; P, C, S, t, dt, start_time) = (E.I .= (t_on <= start_time + t < t_off) ? I * pA : 0pA)
     SNN.sim!(; model, duration = duration * ms, dt, perturbation! = step_current!)
-    times = Float64.(SNN.spiketimes(E)[1])
+    times = SNN.spiketimes(E)[1]
     return record ? (times, E) : times
 end
 
-# The scalar copy must give the library's spike trains (Float32, dt = 0.125 ms) up to one step.
+# The scalar copy must give the library's spike trains (dt = 0.125 ms) up to one step.
 function check_replica()
     cases = (
         (τm = 20.0, a = 0.0, τw = 30.0, b = 60.0, Vr = -55.0, I = 65.0),      # tonic

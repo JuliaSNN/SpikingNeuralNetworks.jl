@@ -84,8 +84,9 @@ nothing # hide
 
 ### Spike times and firing rates
 
-`spiketimes(pop)` returns a `Spiketimes` object, a vector with the spike times (ms) of each
-neuron. The keyword `interval` restricts it to a time window.
+`spiketimes(pop)` returns a `Spiketimes` object (`Vector{Vector{Float64}}`), a vector with the spike
+times (ms) of each neuron. The keyword `interval` restricts it to a time window. `spiketimes(Float32, pop)`
+returns the times rounded to `Float32`, which is coarser than the time step in long recordings.
 
 ```@example recordings
 st = SNN.spiketimes(E)

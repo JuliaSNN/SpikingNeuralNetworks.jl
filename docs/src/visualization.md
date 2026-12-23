@@ -32,7 +32,7 @@ fig
 
 [`raster`](@ref) creates a new figure, [`raster!`](@ref) draws into an existing axis. Both accept a
 population (or stimulus) that records `:fire`, a `NamedTuple` of populations such as `model.pop`
-(stacked, labelled by name), or a `Spiketimes` vector. The time window is in ms (`0:1s`); the axis
+(stacked, labelled by name), or a vector of spike-time vectors (`Spiketimes`, `Float32` or `Float64`). The time window is in ms (`0:1s`); the axis
 is in seconds for populations, in ms for a `Spiketimes` vector. `names` relabels the populations,
 other keywords go to `scatter!`. Above 200 000 spikes the plot is subsampled, with a warning.
 
@@ -65,7 +65,7 @@ fig
 interpolated record is sampled on `interval` (ms, default the whole record); `neurons` selects
 the neurons, `pop_average = true` plots the mean (with `ribbon = true`, also the 20-80 % band),
 `add_spikes = true` marks the spikes as 20 mV peaks on the trace. Three-dimensional records
-(one value per compartment) need `sym_id`. The x tick labels are in seconds.
+(one value per compartment) need `sym_id`. The time axis is in ms.
 
 ```@example visualization
 using SpikingNeuralNetworks, CairoMakie
