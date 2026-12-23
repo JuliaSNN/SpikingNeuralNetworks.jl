@@ -164,7 +164,7 @@ SNN.@load_units
         ΔT::Float32 = 2ms                       # absolute refractory period
         μ::Float32 = 1.0f0                      # increment per spike
         N::Int = 100                            # size of the target population
-        last_spike::TFT = fill(-Inf, N)         # a time, kept in Float64: Float32 rounds to 0.25 ms at 2100 s
+        last_spike::TFT = fill(-Inf, N)         # a time (ms), Float64 like the clock
         active::VBT = [true]
     end
 

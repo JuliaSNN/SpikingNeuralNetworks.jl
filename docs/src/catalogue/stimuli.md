@@ -40,6 +40,8 @@ g_n \leftarrow g_n + \mu\, k_n, \qquad k_n \sim \mathrm{Poisson}\big(\nu(t)\,\De
 | `μ` | `1.0` | units of the target variable | increment per input spike |
 | `active` | `[true]` | | on/off switch, see `set_active!` |
 
+The time `t` given to the rate function of `PoissonVariable` is the model time in ms, a `Float64`: the function must accept `Float64`, and a threshold is written in `Float64` (`t >= 0.3`, not `0.3f0`). `PoissonInterval` stores its intervals in `Float64`.
+
 ```julia
 using SpikingNeuralNetworks
 SNN.@load_units
@@ -102,7 +104,7 @@ neuron `j`.
 
 | Field of `SpikeTimeStimulusParameter` | Default | Units | Meaning |
 |:--|:--|:--|:--|
-| `spiketimes` | `[]` | ms | spike times, sorted |
+| `spiketimes` | `[]` | ms | spike times, sorted, stored in `Float64` (a `Float32` time is read as its decimal value: `10.3f0` is 10.3 ms) |
 | `neurons` | `[]` | | input neuron of each spike |
 
 
@@ -120,9 +122,11 @@ SNN.update_spikes!(stim, SNN.SpikeTimeParameter([5ms, 15ms], [2, 2]), SNN.get_ti
 SNN.sim!(; model, duration = 50ms)
 ```
 
+After `reset_time!(model)` the list applies again from its start. `stim.next_index[1]` is the index of the next spike to deliver: set it after `reset_time!(model)` to skip spikes, or to `-1` to mute the stimulus. Writing `next_spike` has no effect.
+
 ```@autodocs
 Modules = [SNNModels]
-Pages   = ["stimuli/timed.jl"]
+Pages   = ["stimuli/timed.jl", "stimuli/float32_times.jl"]
 ```
 
 ## Current stimulus

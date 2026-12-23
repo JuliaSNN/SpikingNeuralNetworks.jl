@@ -89,7 +89,7 @@ as seconds.
 | Group | Functions | Type and unit |
 |-------|-----------|---------------|
 | Data functions | [`create_dataset`](@ref), [`get_spiketimes`](@ref), [`select_words`](@ref), [`get_ordered_spikes`](@ref), [`stack_spiketimes`](@ref), [`word_intervals`](@ref), processing functions, `silence_time`, `shift` | `Float64`, seconds |
-| Conversion functions | [`to_snn_spiketimes`](@ref), [`spiketime_parameter`](@ref), [`ms_intervals`](@ref), [`label_intervals`](@ref), [`to_sequence`](@ref) | `Float32`, milliseconds (SNNModels convention) |
+| Conversion functions | [`to_snn_spiketimes`](@ref), [`spiketime_parameter`](@ref), [`ms_intervals`](@ref), [`label_intervals`](@ref), [`to_sequence`](@ref) | `Float64`, milliseconds (SNNModels convention); `to_snn_spiketimes` returns `Vector{Vector{Float64}}`, a `Spiketimes` |
 | Time-step functions | [`transcriptions_dt`](@ref), [`ft_dt`](@ref) | `Int` steps; `dt` in ms |
 
 Transcription times are the sample indices of the files divided by the sample rate of
@@ -117,14 +117,14 @@ transform_into_bursts!(inputs.spikes; rng)
 ids = mix_inputs(rng, length(inputs.durations), 5)
 ordered, trans = get_ordered_spikes(inputs; ids, silence_time = 0.1, shift = 0.0)   # seconds
 
-# 4. a stimulus for an SNNModels population (Float32, ms)
+# 4. a stimulus for an SNNModels population (Float64, ms)
 E = SNNModels.IF(N = 200)
 stim = SNNModels.SpikeTimeStimulus(E, :ge; param = spiketime_parameter(ordered),
                                    conn = (p = 0.1, μ = 2.0),
                                    N = get_encoding_dimension(inputs.spikes))
 model = SNNModels.compose(; E, stim)
 
-# 5. word and phone timing as an SNNUtils sequence (Float32, ms)
+# 5. word and phone timing as an SNNUtils sequence (Float64, ms)
 seq = to_sequence(trans)
 SNNModels.sim!(; model, duration = SNNUtils.sequence_end(seq))
 ```
@@ -147,7 +147,7 @@ and locks stimuli to their intervals ([`sign_intervals`](@ref SNNUtils.sign_inte
   Every word occurrence is separated from the previous one by a silence element, so two
   consecutive utterances of the same word are two presentations.
 - [`label_intervals`](@ref)`(trans.words, "that")` gives the intervals of one label as
-  `Vector{Vector{Float32}}` in ms, the format of `SNNModels.set_intervals!`.
+  `Vector{Vector{Float64}}` in ms, the format of `SNNModels.set_intervals!`.
 
 ```julia
 trans.words                                    # Transcription{Float64}, seconds
