@@ -198,7 +198,7 @@ Here, we re-implement the BTSP plasticity rule outlined in Madar et al. (2025). 
 
 Finally, we implement three functions (`BTSP_values_against_GT()`, `Milstein_test()`, and `Test_locality()`) to test the resultant plasticity rule's behavior: 
 
-[1] `BTSP_values_against_GT()` evaluates to `true` if the reconstructed plasticity kernel matches that of simulations in Madar et al. 2025.
+[1] `BTSP_values_against_GT()` evaluates to `true` if the reconstructed plasticity kernel matches that of simulations in Madar et al. 2025. This checks that `SpikingNeuralNetworks` calls our newly defined correctly, and that there is numerical agreement between this implimentation and published data. 
 
 [2] `Milstein_test()` evaluates to `true` if place fields are relocated to where the CS was delivered. It is modeled off the networks introduced in Milstein et al. (2021) and Madar et al. (2025) Fig3/S13A. It also checks whether the resultant place cell's in-field firing rate is in a reasonable range.
 
